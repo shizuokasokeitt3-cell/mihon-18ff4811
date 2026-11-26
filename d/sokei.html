@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>株式会社静岡総合警備保障｜静岡の警備・総合ビル管理</title>
+<meta name="description" content="静岡市葵区の株式会社静岡総合警備保障。施設常駐・交通誘導・雑踏などの警備業務を中核に、総合ビル管理、温浴・リラクゼーションまで手がけます。静岡・東海・甲信・首都圏の本社・営業所と、大阪の関西事業準備室をあわせ10拠点（2026年7月時点）。">
+<!-- og:image のアドレスは、本番の置き場所が決まったら合わせる -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="静岡総合警備保障グループ">
+<meta property="og:title" content="株式会社静岡総合警備保障｜静岡の警備・総合ビル管理">
+<meta property="og:description" content="静岡市葵区の株式会社静岡総合警備保障。施設常駐・交通誘導・雑踏などの警備業務を中核に、総合ビル管理、温浴・リラクゼーションまで手がけます。静岡・東海・甲信・首都圏の本社・営業所と、大阪の関西事業準備室をあわせ10拠点（2026年7月時点）。">
+<meta property="og:url" content="https://shizuoka-sokei.jp/">
+<meta property="og:image" content="https://shizuoka-sokei.jp/assets/sokei/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>@view-transition{navigation:auto}</style><!-- ページをまたぐ切り替えの申告。外部のCSSより先に読ませるため、ここにも書く -->
+<script type="speculationrules">
+{"prefetch":[{"where":{"selector_matches":"a[href$='.html']:not([aria-current])"},"eagerness":"moderate"}]}
+</script>
+<meta name="theme-color" content="#0a1020">
+<link rel="icon" type="image/png" href="../assets/group/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "株式会社静岡総合警備保障",
+  "url": "https://shizuoka-sokei.jp/",
+  "description": "警備業務を中核に、総合ビル管理、温浴・リラクゼーションまで手がける、静岡総合警備保障グループの会社。",
+  "foundingDate": "1987-12-01",
+  "telephone": "+81-54-204-0240",
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "JP",
+    "addressRegion": "静岡県",
+    "addressLocality": "静岡市葵区",
+    "streetAddress": "川辺町2丁目4番13号 静岡総合警備保障ビル2F"
+  },
+  "memberOf": {
+    "@type": "Organization",
+    "name": "静岡総合警備保障グループ"
+  }
+}
+</script>
+<script>
+/* 表示前に状態を決める（JSが動くときだけ隠す・動かす） */
+(function(){
+  var d=document.documentElement,c=d.className?d.className+' ':'';
+  c+='js';
+  var still=/[?&]still=1(&|$)/.test(location.search);
+  var reduce=false;
+  try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  if(still)c+=' still';
+  if(reduce)c+=' reduce';
+  var open=false;
+  if(!still&&!reduce){
+    var seen=false;
+    try{seen=sessionStorage.getItem('sokeiD_opened')==='1';}catch(e){seen=true;}
+    if(!seen){c+=' do-open';open=true;}
+  }
+  d.className=c;
+  var raf=window.requestAnimationFrame;
+  /* 開幕は、sokei.js が届く前でも、押す・キー・スクロールで飛ばせるよう、ここで受け付ける */
+  var EV=['pointerdown','keydown','wheel','touchmove'];
+  function off(){for(var i=0;i<EV.length;i++)window.removeEventListener(EV[i],skip,true);}
+  function skip(){
+    off();
+    d.classList.add('open-skip');
+    try{sessionStorage.setItem('sokeiD_opened','1');}catch(e){}
+  }
+  if(open){
+    window.__sokeiOpenT=(window.performance&&performance.now)?performance.now():+new Date();
+    for(var i=0;i<EV.length;i++)window.addEventListener(EV[i],skip,(EV[i]==='wheel'||EV[i]==='touchmove')?{capture:true,passive:true}:true);
+    window.__sokeiOpenOff=off;
+  }
+  /* 最初の画面の動きは、最初の描画から始める。書体の到着は待たない
+     （見出しは、届くまで寸法を合わせた端末の明朝で表示し、届いたら入れ替わる） */
+  function go(){d.classList.add('go');}
+  /* 最初の描画が1秒より遅れたとき（回線が遅いなど）は、開幕を出さずに始める。
+     間に合ったときは、その時刻を開幕の起点として覚えておく */
+  function first(){
+    if(!open)return;
+    var n=(window.performance&&performance.now)?performance.now():0;
+    if(n>1000)skip();else window.__sokeiOpenT=n;
+  }
+  /* 処理の遅い端末では、開幕を出さずに（出ていれば打ち切って）始める。
+     目安＝最初の1コマから次の1コマまでに0.6秒以上、または、その直後の処理に1秒以上かかったとき */
+  function slow(t,lim){
+    if(open&&!d.classList.contains('open-skip')&&!d.classList.contains('open-done')&&window.performance&&performance.now&&performance.now()-t>lim)skip();
+  }
+  function next(){
+    slow(window.__sokeiOpenT,600);
+    go();
+    if(open&&window.performance&&performance.now){var t2=performance.now();setTimeout(function(){slow(t2,1000);},0);}
+  }
+  if(raf){raf(function(){first();raf(next);});}else{go();}
+  /* sokei.js が読めない・途中で止まったときは、隠す指定を外して全内容を見せる */
+  setTimeout(function(){if(!window.__sokeiReady){off();go();d.classList.remove('js','do-open');}},3000);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ウェブ書体は見出し用の明朝（太さ1種類）と、数字・英字用の欧文（太さ2種類）だけ。本文は端末の書体 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho:wght@500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho:wght@500&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho:wght@500&amp;display=swap"></noscript>
+<link rel="stylesheet" href="sokei.css">
+</head>
+<body>
+
+<a class="skip" href="#main">本文へ進む</a>
+
+<!-- 開幕（初回のみ・2秒以内・押せば飛ばせる） -->
+<div class="opening" id="opening" aria-hidden="true">
+  <div class="opening__half opening__half--top"></div>
+  <div class="opening__half opening__half--btm"></div>
+  <div class="opening__line"></div>
+  <img class="opening__mark" src="../assets/group/mark-128.png" alt="" width="98" height="128">
+</div>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="hd" id="header">
+  <a class="hd__logo" href="#top" aria-label="株式会社静岡総合警備保障 ページの先頭へ">
+    <img src="../assets/group/mark-128.png" alt="" width="98" height="128">
+    <span class="hd__name">
+      <b>静岡総合警備保障</b>
+      <i lang="en">SHIZUOKA SOGO KEIBI HOSHO</i>
+    </span>
+  </a>
+  <div class="hd__side">
+    <a class="hd__tel" href="tel:0542040240" aria-label="電話 054-204-0240"><span lang="en">Tel.</span><span class="num" lang="en">054<span class="hy">-</span>204<span class="hy">-</span>0240</span></a>
+    <a class="hd__contact" href="#contact">お問い合わせ</a>
+    <button class="hd__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="hd__menu-tx" lang="en"><span>Menu</span><span>Close</span></span>
+      <span class="hd__menu-ic" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<!-- 全画面の目次 -->
+<nav class="menu" id="menu" aria-label="目次">
+  <div class="menu__in">
+    <ol class="menu__list">
+      <li><a href="#business"><i lang="en">01</i><span><b>事業</b></span><em lang="en">Business</em></a></li>
+      <li><a href="#works"><i lang="en">02</i><span><b>実績</b></span><em lang="en">Works</em></a></li>
+      <li><a href="#strength"><i lang="en">03</i><span><b>資格と教育</b></span><em lang="en">Quality</em></a></li>
+      <li><a href="#offices"><i lang="en">04</i><span><b>拠点</b></span><em lang="en">Offices</em></a></li>
+      <li><a href="#history"><i lang="en">05</i><span><b>沿革</b></span><em lang="en">History</em></a></li>
+      <li><a href="#recruit"><i lang="en">06</i><span><b>採用</b></span><em lang="en">Careers</em></a></li>
+      <li><a href="#company"><i lang="en">07</i><span><b>会社概要</b></span><em lang="en">Company</em></a></li>
+      <li><a href="#contact"><i lang="en">08</i><span><b>お問い合わせ</b></span><em lang="en">Contact</em></a></li>
+    </ol>
+    <div class="menu__aside">
+      <p class="menu__cap" lang="en">Telephone</p>
+      <p class="menu__tel"><a href="tel:0542040240" aria-label="電話 054-204-0240" lang="en">054<span class="hy">-</span>204<span class="hy">-</span>0240</a></p>
+      <p class="menu__note">受付　平日 9:00〜18:00</p>
+      <p class="menu__addr">株式会社静岡総合警備保障<br>静岡県静岡市葵区川辺町2丁目4番13号<br>静岡総合警備保障ビル2F</p>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- 1 最初の画面（同じ写真から3つの切り抜きを作り、映像のカット割りのように切り替える） -->
+<section class="hero" id="top">
+  <div class="hero__media">
+    <div class="hero__cut hero__cut--a">
+      <picture><source type="image/avif" srcset="../assets/group/keibiin-g-1200.avif 1200w, ../assets/group/keibiin-g-2400.avif 2400w" sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"><img src="../assets/group/keibiin-g-2400.jpg"
+           srcset="../assets/group/keibiin-g-1200.jpg 1200w, ../assets/group/keibiin-g-2400.jpg 2400w"
+           sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"
+           width="2400" height="1341" alt="紺の制服と制帽を着けた警備員3名" fetchpriority="high" decoding="async"></picture>
+    </div>
+    <div class="hero__cut hero__cut--b" aria-hidden="true">
+      <picture><source type="image/avif" srcset="../assets/group/keibiin-g-1200.avif 1200w, ../assets/group/keibiin-g-2400.avif 2400w" sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"><img src="../assets/group/keibiin-g-2400.jpg"
+           srcset="../assets/group/keibiin-g-1200.jpg 1200w, ../assets/group/keibiin-g-2400.jpg 2400w"
+           sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"
+           width="2400" height="1341" alt="" decoding="async"></picture>
+    </div>
+    <div class="hero__cut hero__cut--c" aria-hidden="true">
+      <picture><source type="image/avif" srcset="../assets/group/keibiin-g-1200.avif 1200w, ../assets/group/keibiin-g-2400.avif 2400w" sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"><img src="../assets/group/keibiin-g-2400.jpg"
+           srcset="../assets/group/keibiin-g-1200.jpg 1200w, ../assets/group/keibiin-g-2400.jpg 2400w"
+           sizes="(max-aspect-ratio: 1/1) 208vh, (max-aspect-ratio: 153/100) 179vw, (max-aspect-ratio: 18/10) 208vh, 115vw"
+           width="2400" height="1341" alt="" decoding="async"></picture>
+    </div>
+  </div>
+  <div class="hero__wash" aria-hidden="true"></div>
+  <div class="hero__tone" aria-hidden="true"></div>
+  <div class="hero__sweep" aria-hidden="true"></div>
+  <div class="hero__dawn" aria-hidden="true"></div>
+  <canvas class="hero__lights" id="lights" aria-hidden="true"></canvas>
+  <div class="hero__grain" aria-hidden="true"></div>
+
+  <div class="hero__body">
+    <p class="hero__eyebrow" lang="en"><i></i><span>Since 1987</span></p>
+    <h1 class="hero__ttl">
+      <span class="ln"><span>安全・安心・快適を、</span></span>
+      <span class="ln"><span>あらゆる地域の未来へ。</span></span>
+    </h1>
+    <p class="hero__lead"><span>警備を中核に、総合ビル管理、<br class="sp">温浴・リラクゼーションまで。</span><b>株式会社静岡総合警備保障</b></p>
+  </div>
+
+  <p class="hero__reel" aria-hidden="true" lang="en">
+    <span class="hero__reel-n"><i>01</i><i>02</i><i>03</i></span>
+    <span class="hero__reel-bar"><i></i></span>
+    <span class="hero__reel-t">03</span>
+  </p>
+  <p class="hero__scroll" aria-hidden="true" lang="en"><span>Scroll</span><i></i></p>
+
+  <nav class="hero__entry" aria-label="目的から選ぶ">
+    <a href="#business" class="entry">
+      <span class="entry__en" lang="en">For Business</span>
+      <span class="entry__ja">警備・建物管理を依頼する</span>
+      <svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg>
+    </a>
+    <a href="#recruit" class="entry">
+      <span class="entry__en" lang="en">Careers</span>
+      <span class="entry__ja">仕事を知る・応募する</span>
+      <svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg>
+    </a>
+  </nav>
+</section>
+
+<!-- 2 宣言 -->
+<section class="stmt" id="statement">
+  <div class="stmt__in">
+    <p class="lbl" data-rv="fade"><i lang="en">Statement</i><span>私たちについて</span></p>
+    <h2 class="vh">私たちについて</h2>
+    <p class="stmt__tx"><span class="pa" data-rv="read"><span class="w">昭和62年の設立から、</span><span class="w">約40年。</span></span><span class="pa" data-rv="read"><span class="w">警備を中核に、</span><span class="w">総合ビル管理、</span><span class="w">温浴・リラクゼーションまで。</span><span class="w">人々の安全と、</span><span class="w">暮らしの快適を、</span><span class="w">多面的に</span><span class="w">支えてきました。</span></span><span class="pa" data-rv="read"><span class="w">地域に根ざして培った</span><span class="w">信頼と実績を力に、</span><span class="w">静岡・東海から</span><span class="w">首都圏、関西へ。</span><span class="w">グループでは</span><span class="w">九州まで、</span><span class="w">事業を広げています。</span></span></p>
+    <p class="stmt__sign" data-rv="fade"><span lang="en">Shizuoka Sogo Keibi Hosho Group</span>静岡総合警備保障グループ</p>
+  </div>
+</section>
+
+<!-- 3 事業（3章。章ごとに左右を入れ替えて、縦に読み進める） -->
+<section class="biz" id="business">
+  <div class="biz__in">
+    <header class="biz__head">
+      <p class="lbl" data-rv="fade"><i lang="en">Business</i><span>事業</span></p>
+      <h2 class="biz__h2" data-rv="line"><span class="ln"><span>守る、整える、癒やす。</span></span><span class="ln"><span>三つの事業。</span></span></h2>
+      <ol class="biz__idx" aria-hidden="true" data-rv="fade">
+        <li><i lang="en">01</i>警備業務</li>
+        <li><i lang="en">02</i>総合ビル管理</li>
+        <li><i lang="en">03</i>温浴・リラクゼーション</li>
+      </ol>
+    </header>
+
+    <article class="ch ch--1">
+      <div class="ch__text">
+        <p class="ch__no" lang="en" aria-hidden="true" data-rv="line"><span class="ln"><span>01</span></span></p>
+        <h3 class="ch__ttl" data-rv="line"><span class="ln"><span>警備業務</span></span></h3>
+        <p class="ch__lead" data-rv="fade"><span class="w">施設の出入管理・</span><span class="w">巡回・</span><span class="w">防災監視から、</span><span class="w">工事現場の</span><span class="w">交通誘導、</span><span class="w">雑踏・</span><span class="w">列車見張りまで。</span><span class="w">現場ごとに</span><span class="w">必要な警備を</span><span class="w">組み立てます。</span></p>
+        <p class="ch__hint" aria-hidden="true" data-rv="fade"><span lang="en">5 Services</span>五つの警備</p>
+      </div>
+      <div class="ch__stage ch__stage--film">
+        <!-- 幅767px以下だけで使う切り替えの見出し（それより広い幅と、JavaScriptが無いときは出さない。5コマの内容は下の一覧にすべて入っている） -->
+        <div class="tabs" role="tablist" aria-label="五つの警備">
+          <button class="tabs__t" type="button" role="tab" id="svc-t1" aria-controls="svc-1" aria-selected="true">施設常駐</button>
+          <button class="tabs__t" type="button" role="tab" id="svc-t2" aria-controls="svc-2" aria-selected="false" tabindex="-1">駐車場</button>
+          <button class="tabs__t" type="button" role="tab" id="svc-t3" aria-controls="svc-3" aria-selected="false" tabindex="-1">交通誘導</button>
+          <button class="tabs__t" type="button" role="tab" id="svc-t4" aria-controls="svc-4" aria-selected="false" tabindex="-1">雑踏</button>
+          <button class="tabs__t" type="button" role="tab" id="svc-t5" aria-controls="svc-5" aria-selected="false" tabindex="-1">列車見張り</button>
+        </div>
+        <ul class="film">
+          <li class="frame" id="svc-1" data-rv="fade" style="--i:0">
+            <figure class="frame__ph"><picture><source type="image/avif" srcset="../assets/sokei/shisetsu-2-g-s.avif 640w, ../assets/sokei/shisetsu-2-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/shisetsu-2-g-l.jpg" srcset="../assets/sokei/shisetsu-2-g-s.jpg 640w, ../assets/sokei/shisetsu-2-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="施設の出入口に立つ警備員" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+            <div class="frame__tx">
+              <p class="frame__no" lang="en">A — 01</p>
+              <h4>施設常駐警備</h4>
+              <p>オフィスビル・商業ビル・24時間稼働の工場などに常駐。出入管理、巡回、機器による警戒監視で、防犯・防災の体制を整えます。</p>
+            </div>
+          </li>
+          <li class="frame" id="svc-2" data-rv="fade" style="--i:1">
+            <figure class="frame__ph"><picture><source type="image/avif" srcset="../assets/sokei/chusyajo-2-g-s.avif 640w, ../assets/sokei/chusyajo-2-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/chusyajo-2-g-l.jpg" srcset="../assets/sokei/chusyajo-2-g-s.jpg 640w, ../assets/sokei/chusyajo-2-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="駐車場で車を誘導する警備員" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+            <div class="frame__tx">
+              <p class="frame__no" lang="en">A — 02</p>
+              <h4>駐車場警備</h4>
+              <p>来場者を最初に迎え、最後に見送る役割。事故や混雑を防ぎ、挨拶と案内まで含めた誘導を行います。</p>
+            </div>
+          </li>
+          <li class="frame" id="svc-3" data-rv="fade" style="--i:2">
+            <figure class="frame__ph"><picture><source type="image/avif" srcset="../assets/sokei/kotsu-1-g-s.avif 640w, ../assets/sokei/kotsu-1-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/kotsu-1-g-l.jpg" srcset="../assets/sokei/kotsu-1-g-s.jpg 640w, ../assets/sokei/kotsu-1-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="旗を掲げて交通誘導を行う警備員" width="1280" height="868" loading="lazy" decoding="async"></picture></figure>
+            <div class="frame__tx">
+              <p class="frame__no" lang="en">A — 03</p>
+              <h4>交通誘導警備</h4>
+              <p>工事現場周辺の車の流れと、歩行者の安全を確保。生活道路の通行止めから、主要一般道の交通規制まで。</p>
+            </div>
+          </li>
+          <li class="frame" id="svc-4" data-rv="fade" style="--i:3">
+            <figure class="frame__ph"><picture><source type="image/avif" srcset="../assets/sokei/zatto-2-g-s.avif 640w, ../assets/sokei/zatto-2-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/zatto-2-g-l.jpg" srcset="../assets/sokei/zatto-2-g-s.jpg 640w, ../assets/sokei/zatto-2-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="行事の会場で人と車の流れを整える警備員" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+            <div class="frame__tx">
+              <p class="frame__no" lang="en">A — 04</p>
+              <h4>雑踏警備</h4>
+              <p>祭り・イベント・展示会で、来場者と車両の安全を確保。調査に基づく警備計画と、適切な配置で臨みます。</p>
+            </div>
+          </li>
+          <li class="frame" id="svc-5" data-rv="fade" style="--i:4">
+            <figure class="frame__ph"><picture><source type="image/avif" srcset="../assets/sokei/ressha-mihari.avif"><img src="../assets/sokei/ressha-mihari.jpg" alt="線路のそばに立ち、列車の見張りにあたる警備員" width="960" height="640" loading="lazy" decoding="async"></picture></figure>
+            <div class="frame__tx">
+              <p class="frame__no" lang="en">A — 05</p>
+              <h4>列車見張り</h4>
+              <p>線路やその近くで行う工事・作業で、列車の接近を見張り、作業員に知らせて退避を促します。鉄道の現場の安全を守る警備です。</p>
+            </div>
+          </li>
+          <li class="frame frame--next" data-rv="fade" style="--i:5">
+            <a href="#works">
+              <i lang="en">Works</i>
+              <span><b><span class="w">警備の</span><span class="w">実績を見る</span></b><svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg></span>
+            </a>
+          </li>
+        </ul>
+        <p class="film__swipe" aria-hidden="true" data-rv="fade"><span>横に送ってご覧ください</span><svg class="arw" viewBox="0 0 44 10"><path d="M0 5h42M37 1l5 4-5 4"/></svg></p>
+      </div>
+    </article>
+
+    <article class="ch ch--2">
+      <div class="ch__text">
+        <p class="ch__no" lang="en" aria-hidden="true" data-rv="line"><span class="ln"><span>02</span></span></p>
+        <h3 class="ch__ttl" data-rv="line"><span class="ln"><span>総合ビル管理</span></span></h3>
+        <p class="ch__lead" data-rv="fade"><span class="w">設備管理・</span><span class="w">清掃・</span><span class="w">環境衛生から、</span><span class="w">消防設備・</span><span class="w">電気設備の</span><span class="w">点検、</span><span class="w">エレベーターの</span><span class="w">保守まで。</span><span class="w">建物の管理を、</span><span class="w">まとめて</span><span class="w">お引き受けします。</span></p>
+        <ol class="legend" data-rv="fade">
+          <li><i lang="en">1</i>設備管理</li>
+          <li><i lang="en">2</i>清掃</li>
+          <li><i lang="en">3</i>環境衛生</li>
+          <li><i lang="en">4</i>消防設備の点検</li>
+          <li><i lang="en">5</i>電気設備の点検</li>
+          <li><i lang="en">6</i>エレベーターの保守</li>
+        </ol>
+      </div>
+      <div class="ch__stage ch__stage--bldg" data-rv="draw">
+        <svg class="bldg" viewBox="0 38 560 534" role="img" aria-label="建物の断面図。屋上の空調機と水槽、床をモップで拭く人、天井のダクトと空気の流れ・蛇口、スプリンクラーと消火栓・消火器とそれを点検する人、地下の電気の盤、左端に各階を貫くエレベーター（昇降路・巻上機・ロープ・かご・乗り場の扉）を描き、1 設備管理、2 清掃、3 環境衛生、4 消防設備の点検、5 電気設備の点検、6 エレベーターの保守 の番号と引き出し線を添えている">
+          <g class="draw">
+            <!-- 地面、外壁と塔屋、屋上の床、各階の床、配管の通る縦の区画 -->
+            <path pathLength="1" d="M150 440H170M540 440H560" style="--d:0"/>
+            <path pathLength="1" class="thin" d="M156 440l-5 7M164 440l-5 7M550 440l-5 7M558 440l-5 7" style="--d:1"/>
+            <path pathLength="1" class="wall" d="M170 98V540H540V66H500V110" style="--d:0"/>
+            <path pathLength="1" class="wall" d="M170 110H500" style="--d:1"/>
+            <path pathLength="1" class="thin" d="M222 220H540" style="--d:1.5"/>
+            <path pathLength="1" class="thin" d="M222 330H540" style="--d:2"/>
+            <path pathLength="1" class="thin" d="M222 440H540" style="--d:2.5"/>
+            <path pathLength="1" class="thin" d="M500 110V540" style="--d:2"/>
+            <!-- 1 設備管理：屋上の空調機（送風機）と水槽、縦の配管と弁、最下階のポンプ -->
+            <path pathLength="1" d="M200 106V64H290V106ZM210 106v4M280 106v4" style="--d:4"/>
+            <path pathLength="1" d="M214 85a14 14 0 1 0 28 0a14 14 0 1 0 -28 0" style="--d:4.5"/>
+            <path pathLength="1" class="ac" d="M225.6 85a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0M228 82.6Q233.1 79.5 231.8 74.7M230.1 86.2Q230.2 92.2 235.1 93.4M225.9 86.2Q220.7 83.3 217.2 86.9" style="--d:5.5"/>
+            <path pathLength="1" class="thin" d="M252 74h28M252 81h28M252 88h28M252 95h28" style="--d:5"/>
+            <path pathLength="1" d="M340 96V58H420V96ZM372 58v-5h16v5M348 96v14M412 96v14" style="--d:5"/>
+            <path pathLength="1" class="ac" d="M344 72q4.5-4 9 0t9 0t9 0t9 0t9 0t9 0t9 0t9 0" style="--d:6.5"/>
+            <path pathLength="1" d="M420 90H514V517.3" style="--d:6"/>
+            <path pathLength="1" d="M519 78h10M524 78V517.3" style="--d:6.5"/>
+            <path pathLength="1" d="M510 160L518 170H510L518 160ZM520 257L528 267H520L528 257ZM510 390L518 400H510L518 390Z" style="--d:8"/>
+            <path pathLength="1" d="M509 526a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M513.5 531L519 519.5L524.5 531ZM511 536v4M527 536v4" style="--d:9"/>
+            <!-- 2 清掃：モップで床を拭く人（帽子・胴・両腕・両脚）、バケツ、拭いたあとの床のきらめき -->
+            <path pathLength="1" class="thin" d="M236 114h28M416 114h28" style="--d:6"/>
+            <path pathLength="1" class="o" d="M357.9 149.7L345.7 152.5A2.6 2.6 0 0 0 346.7 157.6L359 155.8A3.1 3.1 0 0 0 357.9 149.7Z" style="--d:8"/>
+            <path pathLength="1" class="o" d="M364.8 176.7L379.2 215.6A2.9 2.9 0 0 0 384.9 213.8L374.5 173.6A5.1 5.1 0 0 0 364.8 176.7Z" style="--d:8"/>
+            <path pathLength="1" class="o" d="M382.6 214.6L373.7 215A2.5 2.5 0 0 0 373.9 220L382.7 220A2.7 2.7 0 0 0 382.6 214.6Z" style="--d:8.5"/>
+            <path pathLength="1" class="o" d="M358.3 173.6L348 213.8A2.9 2.9 0 0 0 353.6 215.6L368 176.7A5.1 5.1 0 0 0 358.3 173.6Z" style="--d:8.5"/>
+            <path pathLength="1" class="o" d="M351.3 214.6L342.5 215A2.5 2.5 0 0 0 342.6 220L351.5 220A2.7 2.7 0 0 0 351.3 214.6Z" style="--d:9"/>
+            <path pathLength="1" class="o" d="M373.2 170.9L367.8 151.4A7.2 7.2 0 0 0 353.9 155.3L359.3 174.7A7.2 7.2 0 0 0 373.2 170.9Z" style="--d:9"/>
+            <path pathLength="1" class="ac" d="M350.2 149.2L305.4 214.6" style="--d:10"/>
+            <path pathLength="1" class="ac o" d="M293.6 219.9L316 219.9A2.7 2.7 0 0 0 316 214.5L293.6 214.5A2.7 2.7 0 0 0 293.6 219.9Z" style="--d:10.5"/>
+            <path pathLength="1" class="o" d="M343.5 155a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0" style="--d:10.5"/>
+            <path pathLength="1" class="o" d="M359.4 151.2L329.8 174.2A2.8 2.8 0 0 0 333.2 178.7L363.5 156.7A3.4 3.4 0 0 0 359.4 151.2Z" style="--d:10.5"/>
+            <path pathLength="1" class="o" d="M348.3 137a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0 -15.6 0" style="--d:9.5"/>
+            <path pathLength="1" d="M343.1 134.8H363.5" style="--d:10"/>
+            <path pathLength="1" class="ac" d="M277 206Q277 210.6 281.6 210.6Q277 210.6 277 215.2Q277 210.6 272.4 210.6Q277 210.6 277 206ZM258.2 210.5Q258.2 213.5 261.2 213.5Q258.2 213.5 258.2 216.5Q258.2 213.5 255.2 213.5Q258.2 213.5 258.2 210.5ZM266.4 199.9Q266.4 202.3 268.8 202.3Q266.4 202.3 266.4 204.7Q266.4 202.3 264 202.3Q266.4 202.3 266.4 199.9Z" style="--d:12"/>
+            <path pathLength="1" d="M407.8 204L410.3 220H422.3L424.8 204ZM407.8 204Q416.3 215 424.8 204" style="--d:11"/>
+            <!-- 3 環境衛生：天井のダクトと吹出口・吸込口、空気の流れ（下向き・上向きの矢印）、蛇口と水滴、手洗い -->
+            <path pathLength="1" d="M500 228H230V240H500" style="--d:10"/>
+            <path pathLength="1" d="M250 240l-4 6h32l-4-6M390 240l-4 6h32l-4-6" style="--d:10.5"/>
+            <path pathLength="1" class="ac" d="M254 251C252 263 240 271 234 287M233.2 281.6L234 287L238.2 283.4" style="--d:12"/>
+            <path pathLength="1" class="ac" d="M262 251V290M259.4 285.2L262 290L264.6 285.2" style="--d:12.3"/>
+            <path pathLength="1" class="ac" d="M270 251C272 263 284 271 290 287M285.8 283.4L290 287L290.8 281.6" style="--d:12.6"/>
+            <path pathLength="1" class="ac" d="M372 304C374 288 388 276 392 256M393.6 261.3L392 256L388.5 260.2" style="--d:13"/>
+            <path pathLength="1" class="ac" d="M402 306V255M404.6 259.8L402 255L399.4 259.8" style="--d:13.3"/>
+            <path pathLength="1" class="ac" d="M432 304C430 288 416 276 412 256M415.5 260.2L412 256L410.4 261.3" style="--d:13.6"/>
+            <path pathLength="1" d="M514 280H464V285M476 280v-5m-3.5 0h7" style="--d:12"/>
+            <path pathLength="1" class="ac" d="M464 289.2c-2.2 2.8-2.9 3.9-2.9 5.1a2.9 2.9 0 0 0 5.8 0c0-1.2-.7-2.3-2.9-5.1z" style="--d:14"/>
+            <path pathLength="1" d="M446 303H482L478 315H450ZM464 315V330" style="--d:13"/>
+            <!-- 4 消防設備の点検：天井のスプリンクラー配管とヘッド、感知器、消火栓の箱と表示灯、消火器 -->
+            <path pathLength="1" d="M229 341H524" style="--d:13"/>
+            <path pathLength="1" class="ac" d="M240 341v6m-4.5 0h9M315 341v6m-4.5 0h9M390 341v6m-4.5 0h9M465 341v6m-4.5 0h9" style="--d:15"/>
+            <path pathLength="1" d="M338 330a8 5.5 0 0 0 16 0" style="--d:14"/>
+            <path pathLength="1" d="M262 364H310V426H262ZM271 390a13 13 0 1 0 26 0a13 13 0 1 0 -26 0M276 390a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M281.5 390a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M297 390V409C297 416 291 419 284 419H277M277 416.6L269.5 418V420L277 421.4Z" style="--d:14.5"/>
+            <path pathLength="1" class="ac" d="M281.5 353.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0" style="--d:16"/>
+            <path pathLength="1" class="ac" d="M234 440V415a7 7 0 0 1 14 0V440ZM238.5 408V402.5H243.5V408M236 400H246L250.5 403.5M238.5 405C230 406 228.5 417 230.5 426" style="--d:16"/>
+            <path pathLength="1" class="o" d="M346.6 369.9L332 375.6A2.6 2.6 0 0 0 333.8 380.5L348.7 375.6A3.1 3.1 0 0 0 346.6 369.9Z" style="--d:15"/>
+            <path pathLength="1" class="o" d="M349.9 395.7L355.9 435A2.9 2.9 0 0 0 361.8 434.4L360 394.7A5.1 5.1 0 0 0 349.9 395.7Z" style="--d:15"/>
+            <path pathLength="1" class="o" d="M359.7 434.6L351.3 435A2.5 2.5 0 0 0 351.5 440L359.9 440A2.7 2.7 0 0 0 359.7 434.6Z" style="--d:15.5"/>
+            <path pathLength="1" class="o" d="M344.4 394.7L342.9 434.4A2.9 2.9 0 0 0 348.8 435L354.5 395.6A5.1 5.1 0 0 0 344.4 394.7Z" style="--d:15.5"/>
+            <path pathLength="1" class="o" d="M346.4 434.6L337.5 435A2.5 2.5 0 0 0 337.7 440L346.5 440A2.7 2.7 0 0 0 346.4 434.6Z" style="--d:16"/>
+            <path pathLength="1" class="o" d="M359.3 392.3L357.9 372.8A7.2 7.2 0 0 0 343.5 373.9L344.9 393.3A7.2 7.2 0 0 0 359.3 392.3Z" style="--d:16"/>
+            <path pathLength="1" class="o" d="M325.8 375.1L336.4 372.2L340 386.3L329.4 389.3Z" style="--d:16.5"/>
+            <path pathLength="1" class="thin" d="M329.6 378.6L335.1 377.1M330.6 382.7L336.2 381.1" style="--d:17"/>
+            <path pathLength="1" class="o" d="M348.6 371.7L337.2 385.6A2.8 2.8 0 0 0 341.5 389.3L353.8 376.2A3.4 3.4 0 0 0 348.6 371.7Z" style="--d:17"/>
+            <path pathLength="1" class="o" d="M341.6 357a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0 -15.6 0" style="--d:16.5"/>
+            <path pathLength="1" d="M336.4 354.8H356.8" style="--d:17"/>
+            <!-- 5 電気設備の点検：地下の盤（計器・通気口・稲妻の印）、壁の分電盤、天井の配線 -->
+            <path pathLength="1" d="M230 540V464H386V540M282 464V540M334 464V540" style="--d:16"/>
+            <path pathLength="1" d="M250.5 481a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M302.5 481a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M354.5 481a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0" style="--d:17"/>
+            <path pathLength="1" class="thin" d="M243 516h26M243 522h26M243 528h26M295 522h26M295 528h26M347 516h26M347 522h26M347 528h26M276 496v9M328 496v9M380 496v9" style="--d:17.5"/>
+            <path pathLength="1" class="ac" d="M312 493L303.5 504.5H311.5L304 516" style="--d:19"/>
+            <path pathLength="1" class="thin" d="M360 464V452H500M432 470V452" style="--d:17"/>
+            <path pathLength="1" d="M404 470H460V526H404ZM424 477h16v8h-16z" style="--d:17.5"/>
+            <path pathLength="1" class="thin" d="M414 493v8M414 508v8M422 493v8M422 508v8M430 493v8M430 508v8M438 493v8M438 508v8M446 493v8M446 508v8M454 493v8M454 508v8" style="--d:18.5"/>
+            <!-- 6 エレベーターの保守：昇降路の壁と各階の乗り場の扉、最上部の巻上機（綱車）、ロープ、つり合いおもり、かご（地下階に停止）、昇り降りの印 -->
+            <path pathLength="1" class="thin" d="M222 110V540" style="--d:19"/>
+            <path pathLength="1" d="M220 176h4v44h-4zM220 286h4v44h-4zM220 396h4v44h-4zM220 496h4v44h-4z" style="--d:20"/>
+            <path pathLength="1" d="M195.25 110L203.25 127L211.25 110M192 127a11.3 11.3 0 1 0 22.5 0a11.3 11.3 0 1 0 -22.5 0M200.9 127a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0" style="--d:20.5"/>
+            <path pathLength="1" class="ac" d="M192 127V482" style="--d:21.5"/>
+            <path pathLength="1" class="ac" d="M214.5 127V146" style="--d:21.5"/>
+            <path pathLength="1" d="M211.5 146h6v26h-6zM211.5 154.7h6M211.5 163.3h6" style="--d:22.5"/>
+            <path pathLength="1" d="M175 482H209V536H175ZM175 490H209M192 490V536" style="--d:23"/>
+            <path pathLength="1" class="thin" d="M188 512v6M196 512v6" style="--d:23.5"/>
+            <path pathLength="1" class="thin" d="M181 536V540M203 536V540" style="--d:23.5"/>
+            <path pathLength="1" class="ac" d="M201 300L206 293.5L211 300M201 306.5L206 313L211 306.5" style="--d:24"/>
+            <!-- 引き出し線（番号・業務名の欄から各要素へ） -->
+            <path pathLength="1" class="lead" d="M2 78H196.5" style="--d:6"/>
+            <path pathLength="1" class="lead" d="M2 192.9H219.4M224.6 192.9H316.8" style="--d:11"/>
+            <path pathLength="1" class="lead" d="M2 270H240.2" style="--d:13"/>
+            <path pathLength="1" class="lead" d="M2 368H258.5" style="--d:16"/>
+            <path pathLength="1" class="lead" d="M2 472H226.5" style="--d:19"/>
+            <path pathLength="1" class="lead v-w" d="M2 528H171.5" style="--d:24"/>
+            <path pathLength="1" class="lead v-n" d="M2 576H192V539.5" style="--d:24"/>
+          </g>
+          <g class="marks">
+            <g style="--d:7"><circle cx="200" cy="78" r="3"/><text class="n" x="2" y="71">1</text><text class="t" x="2" y="78" dy="1.3em">設備管理</text></g>
+            <g style="--d:12"><circle cx="320.3" cy="192.9" r="3"/><text class="n" x="2" y="185.9">2</text><text class="t" x="2" y="192.9" dy="1.3em">清掃</text></g>
+            <g style="--d:14"><circle cx="243.7" cy="270" r="3"/><text class="n" x="2" y="263">3</text><text class="t" x="2" y="270" dy="1.3em">環境衛生</text></g>
+            <g style="--d:17"><circle cx="262" cy="368" r="3"/><text class="n" x="2" y="361">4</text><text class="t t--w" x="2" y="368" dy="1.3em">消防設備の点検</text><text class="t t--n" x="2" y="368" dy="1.3em">消防設備の<tspan x="2" dy="1.28em">点検</tspan></text></g>
+            <g style="--d:20"><circle cx="230" cy="472" r="3"/><text class="n" x="2" y="465">5</text><text class="t t--w" x="2" y="472" dy="1.3em">電気設備の点検</text><text class="t t--n" x="2" y="472" dy="1.3em">電気設備の<tspan x="2" dy="1.28em">点検</tspan></text></g>
+            <g class="v-w" style="--d:25"><circle cx="175" cy="528" r="3"/><text class="n" x="2" y="521">6</text><text class="t" x="2" y="528" dy="1.3em">エレベーターの保守</text></g>
+            <g class="v-n" style="--d:25"><circle cx="192" cy="536" r="3"/><text class="n" x="2" y="569">6</text><text class="t" x="2" y="576" dy="1.3em">エレベーターの保守</text></g>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <article class="ch ch--3">
+      <div class="ch__text">
+        <p class="ch__no" lang="en" aria-hidden="true" data-rv="line"><span class="ln"><span>03</span></span></p>
+        <h3 class="ch__ttl" data-rv="line"><span class="ln"><span>温浴・</span></span><span class="ln"><span>リラクゼーション</span></span></h3>
+        <p class="ch__lead" data-rv="fade"><span class="w">温浴施設「湯ごころ ゆるり」</span><span class="w">（愛知県春日井市）、</span><span class="w">ドライヘッドスパ</span><span class="w">「時間どろぼう」など、</span><span class="w">地域の憩いの場を</span><span class="w">運営しています。</span></p>
+      </div>
+      <div class="ch__stage ch__stage--yu" data-rv="fade">
+        <svg class="steam" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g>
+            <path pathLength="4" d="M30 1120c24-53 24-107 0-160s-24-107 0-160s24-107 0-160s-24-107 0-160s24-107 0-160s-24-107 0-160s24-107 0-160s-24-107 0-160"/>
+            <path pathLength="4" d="M92 1120c-20-53 -20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160"/>
+            <path pathLength="4" d="M160 1120c26-53 26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160"/>
+            <path pathLength="4" d="M226 1120c-22-53 -22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160"/>
+            <path pathLength="4" d="M296 1120c28-53 28-107 0-160s-28-107 0-160s28-107 0-160s-28-107 0-160s28-107 0-160s-28-107 0-160s28-107 0-160s-28-107 0-160"/>
+            <path pathLength="4" d="M360 1120c-20-53 -20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160s-20-107 0-160s20-107 0-160"/>
+            <path pathLength="4" d="M426 1120c25-53 25-107 0-160s-25-107 0-160s25-107 0-160s-25-107 0-160s25-107 0-160s-25-107 0-160s25-107 0-160s-25-107 0-160"/>
+            <path pathLength="4" d="M490 1120c-22-53 -22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160s-22-107 0-160s22-107 0-160"/>
+            <path pathLength="4" d="M554 1120c26-53 26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160s26-107 0-160s-26-107 0-160"/>
+            <path pathLength="4" d="M612 1120c-18-53 -18-107 0-160s18-107 0-160s-18-107 0-160s18-107 0-160s-18-107 0-160s18-107 0-160s-18-107 0-160s18-107 0-160"/>
+          </g>
+        </svg>
+        <svg class="yu__water" viewBox="0 0 640 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <g class="draw">
+            <path pathLength="1" style="--d:2" d="M224 78a96 9 0 1 0 192 0a96 9 0 1 0 -192 0"/>
+            <path pathLength="1" class="thin" style="--d:5" d="M144 78a176 16 0 1 0 352 0a176 16 0 1 0 -352 0"/>
+            <path pathLength="1" class="thin" style="--d:8" d="M62 78a258 24 0 1 0 516 0a258 24 0 1 0 -516 0"/>
+          </g>
+        </svg>
+        <ul class="yu">
+          <li>
+            <p class="yu__name">湯ごころ ゆるり</p>
+            <p class="yu__cap">温浴施設<span>愛知県春日井市</span></p>
+          </li>
+          <li>
+            <p class="yu__name">時間どろぼう</p>
+            <p class="yu__cap">ドライヘッドスパ</p>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- 4 数字 -->
+<section class="nums paper" id="numbers">
+  <div class="nums__in">
+    <header class="nums__head" data-rv="rule">
+      <p class="nums__en" lang="en">Numbers</p>
+      <h2 class="nums__h2">グループ全体の数字</h2>
+    </header>
+
+    <div class="nums__main">
+      <p class="nums__big" lang="en" data-rv="line"><span class="ln"><span>1987</span></span></p>
+      <p class="nums__cap" data-rv="fade"><b>創業</b>昭和62年。<br>約40年、地域に根ざして。<small>グループ全体</small></p>
+    </div>
+
+    <ul class="nums__row">
+      <li data-rv="rule" style="--i:0">
+        <p class="nums__k">従業員数<small>グループ全体</small></p>
+        <p class="nums__v"><span class="cnt" data-to="900" lang="en">900</span><em>名</em></p>
+      </li>
+      <li data-rv="rule" style="--i:1">
+        <p class="nums__k">拠点<small>グループ全体・1府6県</small></p>
+        <p class="nums__v"><span class="cnt" data-to="13" lang="en">13</span><em>拠点</em></p>
+        <p class="nums__d"><span class="w">静岡</span><span class="w">神奈川</span><span class="w">千葉</span><span class="w">長野</span><span class="w">愛知</span><span class="w">大阪</span><span class="w">福岡</span></p>
+      </li>
+      <li data-rv="rule" style="--i:2">
+        <p class="nums__k">事業領域<small>グループ全体</small></p>
+        <p class="nums__v"><span class="cnt" data-to="5" lang="en">5</span><em>領域</em></p>
+        <p class="nums__d"><span class="w">警備</span><span class="w">総合ビル管理</span><span class="w">軌道工事</span><span class="w">温浴・リラクゼーション</span><span class="w">フィールドアテンダント</span></p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 間（写真の無い帯に、標語を1行だけ） -->
+<section class="inter" id="message" data-rv="clip" aria-label="グループの標語">
+  <div class="inter__win" aria-hidden="true"></div>
+  <div class="inter__body">
+    <p class="inter__en" lang="en">Shizuoka Sogo Keibi Hosho Group</p>
+    <p class="inter__tx"><span class="w">安全・安心・快適を、</span><span class="w">グループの総合力で。</span></p>
+  </div>
+</section>
+
+<!-- 5 実績の帯 -->
+<section class="works" id="works">
+  <header class="works__head">
+    <p class="lbl" data-rv="fade"><i lang="en">Works</i><span>実績</span></p>
+    <h2 class="works__h2" data-rv="line"><span class="ln"><span>施設の毎日と、街の行事と、</span></span><span class="ln"><span>道の工事の、そのかたわらに。</span></span></h2>
+  </header>
+
+  <!-- 読み上げ用の全件（画面では下の帯で流す） -->
+  <div class="vh">
+    <p>雑踏警備の実績</p>
+    <ul><li>東京2020オリンピック・パラリンピック</li><li>ラグビーワールドカップ2019</li><li>世界陸上 東京2025</li><li>東京デフリンピック2025</li><li>愛知・名古屋アジア・アジアパラ競技大会</li><li>F1日本グランプリ</li><li>伊勢志摩サミット</li><li>G20</li><li>スペイン国王の静岡訪問</li><li>安倍川花火大会</li><li>清水みなと祭り</li><li>清水七夕まつり</li><li>浜松まつり</li><li>沼津夏祭り</li><li>ふくろい遠州の花火</li><li>富士川花火大会</li><li>岡崎観光夏祭り</li></ul>
+    <p>交通誘導警備の実績</p>
+    <ul><li>第二東名高速道路関連工事</li><li>東名集中工事</li><li>国道1号静清バイパス4車線化工事</li><li>官公庁発注各種工事</li></ul>
+  </div>
+
+  <div class="band" aria-hidden="true">
+    <div class="band__row band__row--a">
+      <p><span>東京2020オリンピック・パラリンピック</span><span>ラグビーワールドカップ2019</span><span>世界陸上 東京2025</span><span>東京デフリンピック2025</span><span>愛知・名古屋アジア・アジアパラ競技大会</span><span>F1日本グランプリ</span><span>伊勢志摩サミット</span><span>G20</span><span>スペイン国王の静岡訪問</span><span>安倍川花火大会</span><span>清水みなと祭り</span><span>清水七夕まつり</span><span>浜松まつり</span><span>沼津夏祭り</span><span>ふくろい遠州の花火</span><span>富士川花火大会</span><span>岡崎観光夏祭り</span></p>
+      <p><span>東京2020オリンピック・パラリンピック</span><span>ラグビーワールドカップ2019</span><span>世界陸上 東京2025</span><span>東京デフリンピック2025</span><span>愛知・名古屋アジア・アジアパラ競技大会</span><span>F1日本グランプリ</span><span>伊勢志摩サミット</span><span>G20</span><span>スペイン国王の静岡訪問</span><span>安倍川花火大会</span><span>清水みなと祭り</span><span>清水七夕まつり</span><span>浜松まつり</span><span>沼津夏祭り</span><span>ふくろい遠州の花火</span><span>富士川花火大会</span><span>岡崎観光夏祭り</span></p>
+    </div>
+    <div class="band__row band__row--b">
+      <p><span>第二東名高速道路関連工事</span><span>東名集中工事</span><span>国道1号静清バイパス4車線化工事</span><span>官公庁発注各種工事</span></p>
+      <p><span>第二東名高速道路関連工事</span><span>東名集中工事</span><span>国道1号静清バイパス4車線化工事</span><span>官公庁発注各種工事</span></p>
+    </div>
+  </div>
+
+  <ol class="works__list">
+    <li data-rv="rule" style="--i:0">
+      <i lang="en">01</i>
+      <h3>施設・駐車場</h3>
+      <p><b>約200施設</b><span><span class="w">商業施設・工場・</span><span class="w">オフィスビル・</span><span class="w">金融機関・公共施設・</span><span class="w">店舗駐車場</span></span></p>
+    </li>
+    <li data-rv="rule" style="--i:1">
+      <i lang="en">02</i>
+      <h3>雑踏警備</h3>
+      <p><b><span class="w">国際大会から、</span><span class="w">地域の祭りまで</span></b><span>国際スポーツ大会、首脳会議の関連警備、祭り・花火大会</span></p>
+    </li>
+    <li data-rv="rule" style="--i:2">
+      <i lang="en">03</i>
+      <h3>交通誘導警備</h3>
+      <p><b><span class="w">第二東名高速道路</span><span class="w">関連工事</span></b><span>ほか、国道の工事、官公庁発注の工事</span></p>
+    </li>
+  </ol>
+</section>
+
+<!-- 6 強み・教育 -->
+<section class="qual paper" id="strength">
+  <div class="qual__in">
+    <header class="qual__head">
+      <p class="lbl lbl--en" data-rv="fade"><i lang="en">Quality</i><span>資格と教育</span></p>
+      <h2 class="qual__h2" data-rv="line"><span class="ln"><span>人を育て、</span></span><span class="ln"><span>資格で裏づける。</span></span></h2>
+      <p class="qual__lead" data-rv="fade"><span class="w">警備の質は、</span><span class="w">現場に立つ</span><span class="w">一人ひとりで</span><span class="w">決まります。</span><span class="w">指導教育責任者と</span><span class="w">各検定の有資格者が</span><span class="w">多数在籍し、</span><span class="w">法令に基づく教育を</span><span class="w">続けています。</span></p>
+      <div class="qual__ph" data-rv="clip">
+        <figure class="tint"><picture><source type="image/avif" srcset="../assets/sokei/kyoiku-1-g-s.avif 640w, ../assets/sokei/kyoiku-1-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/kyoiku-1-g-l.jpg" srcset="../assets/sokei/kyoiku-1-g-s.jpg 640w, ../assets/sokei/kyoiku-1-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="社内教育で説明する講師" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+        <figure class="tint"><picture><source type="image/avif" srcset="../assets/sokei/kyoiku-2-g-s.avif 640w, ../assets/sokei/kyoiku-2-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/kyoiku-2-g-l.jpg" srcset="../assets/sokei/kyoiku-2-g-s.jpg 640w, ../assets/sokei/kyoiku-2-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="社内教育で受講者に語りかける講師" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+        <p class="qual__cap"><span lang="en">Fig.</span>教育風景</p>
+      </div>
+    </header>
+
+    <div class="qual__tbl">
+      <dl data-rv="rule" style="--i:0">
+        <dt><i lang="en">01</i>警備員指導教育責任者</dt>
+        <dd><b>1号・2号・3号・4号</b>有資格者が多数在籍</dd>
+      </dl>
+      <dl data-rv="rule" style="--i:1">
+        <dt><i lang="en">02</i>警備業務検定</dt>
+        <dd><b>1級・2級</b>交通誘導／施設／雑踏／貴重品運搬の各検定</dd>
+      </dl>
+      <dl data-rv="rule" style="--i:2">
+        <dt><i lang="en">03</i>その他の有資格</dt>
+        <dd><b>列車見張員／防災センター要員</b>自衛消防技術認定、セキュリティプランナー</dd>
+      </dl>
+      <dl data-rv="rule" style="--i:3">
+        <dt><i lang="en">04</i>新任教育・現任教育</dt>
+        <dd><b><span class="w">警備業法第21条および</span><span class="w">同施行規則第38条に</span><span class="w">基づき実施</span></b>警備員指導教育責任者による実地指導</dd>
+      </dl>
+      <dl data-rv="rule" style="--i:4">
+        <dt><i lang="en">05</i>災害時の支援</dt>
+        <dd><b><span class="w">静岡県警備業</span><span class="w">緊急援助隊に参画</span></b>災害時支援協定</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- 7 拠点 -->
+<section class="ofc" id="offices">
+  <div class="ofc__in">
+    <header class="ofc__head">
+      <div>
+        <p class="lbl" data-rv="fade"><i lang="en">Offices</i><span>拠点</span></p>
+        <h2 class="ofc__h2" data-rv="line"><span class="ln"><span>静岡から、東へ、西へ。</span></span></h2>
+      </div>
+      <p class="ofc__count" data-rv="fade"><b lang="en">10</b><span>拠点<small>2026年7月時点</small></span></p>
+    </header>
+    <div class="ofc__body">
+      <ol class="ofc__list">
+        <li data-rv="rule" style="--i:0"><i lang="en">01</i><b>本社</b><span><span class="w">静岡市葵区川辺町2-4-13</span> <span class="w">静岡総合警備保障ビル2F</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%99%E5%B2%A1%E7%9C%8C%E9%9D%99%E5%B2%A1%E5%B8%82%E8%91%B5%E5%8C%BA%E5%B7%9D%E8%BE%BA%E7%94%BA2-4-13" target="_blank" rel="noopener" data-q="静岡県静岡市葵区川辺町2-4-13" data-name="本社" data-ll="34.9679419,138.3816653" aria-label="本社の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:1"><i lang="en">02</i><b>静岡営業所</b><span><span class="w">静岡市葵区川辺町2-4-13</span> <span class="w">静岡総合警備保障ビル3F</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%99%E5%B2%A1%E7%9C%8C%E9%9D%99%E5%B2%A1%E5%B8%82%E8%91%B5%E5%8C%BA%E5%B7%9D%E8%BE%BA%E7%94%BA2-4-13" target="_blank" rel="noopener" data-q="静岡県静岡市葵区川辺町2-4-13" data-name="静岡営業所" data-ll="34.9679419,138.3816653" aria-label="静岡営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:2"><i lang="en">03</i><b>清水営業所</b><span><span class="w">静岡市清水区</span><span class="w">七ツ新屋421-3</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%99%E5%B2%A1%E7%9C%8C%E9%9D%99%E5%B2%A1%E5%B8%82%E6%B8%85%E6%B0%B4%E5%8C%BA%E4%B8%83%E3%83%84%E6%96%B0%E5%B1%8B421-3" target="_blank" rel="noopener" data-q="静岡県静岡市清水区七ツ新屋421-3" data-name="清水営業所" data-ll="35.0116093,138.4491958" aria-label="清水営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:3"><i lang="en">04</i><b>沼津営業所</b><span><span class="w">沼津市</span><span class="w">高島本町4-1</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%99%E5%B2%A1%E7%9C%8C%E6%B2%BC%E6%B4%A5%E5%B8%82%E9%AB%98%E5%B3%B6%E6%9C%AC%E7%94%BA4-1" target="_blank" rel="noopener" data-q="静岡県沼津市高島本町4-1" data-name="沼津営業所" data-ll="35.1096412,138.8574571" aria-label="沼津営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:4"><i lang="en">05</i><b>浜松営業所</b><span><span class="w">浜松市中央区</span><span class="w">神立町107-7</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%9D%99%E5%B2%A1%E7%9C%8C%E6%B5%9C%E6%9D%BE%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E7%A5%9E%E7%AB%8B%E7%94%BA107-7" target="_blank" rel="noopener" data-q="静岡県浜松市中央区神立町107-7" data-name="浜松営業所" data-ll="34.716965,137.75969" aria-label="浜松営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:5"><i lang="en">06</i><b>柏営業所</b><span class="ofc__soon" lang="en">Coming Soon</span></li>
+        <li data-rv="rule" style="--i:6"><i lang="en">07</i><b>横浜営業所</b><span><span class="w">横浜市中区千歳町1-2</span> <span class="w">横浜THビル7F</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E5%8D%83%E6%AD%B3%E7%94%BA1-2" target="_blank" rel="noopener" data-q="神奈川県横浜市中区千歳町1-2" data-name="横浜営業所" data-ll="35.4379824,139.6351746" aria-label="横浜営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:7"><i lang="en">08</i><b>名古屋営業所</b><span><span class="w">名古屋市西区栄生2-13-23</span> <span class="w">NK栄生ビル2F</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E8%A5%BF%E5%8C%BA%E6%A0%84%E7%94%9F2-13-23" target="_blank" rel="noopener" data-q="愛知県名古屋市西区栄生2-13-23" data-name="名古屋営業所" data-ll="35.1866075,136.8742803" aria-label="名古屋営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:8"><i lang="en">09</i><b>甲信営業所</b><span><span class="w">松本市南松本2-7-30</span> <span class="w">南松本昭和ビル2F</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%95%B7%E9%87%8E%E7%9C%8C%E6%9D%BE%E6%9C%AC%E5%B8%82%E5%8D%97%E6%9D%BE%E6%9C%AC2-7-30" target="_blank" rel="noopener" data-q="長野県松本市南松本2-7-30" data-name="甲信営業所" data-ll="36.2140819,137.9665461" aria-label="甲信営業所の地図を見る">地図</a></li>
+        <li data-rv="rule" style="--i:9"><i lang="en">10</i><b>関西事業準備室<em>地図外</em></b><span><span class="w">大阪市北区梅田1-13-1</span> <span class="w">大阪梅田ツインタワーズ・</span><span class="w">サウス15階</span></span><a class="ofc__go" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%A4%A7%E9%98%AA%E6%A2%85%E7%94%B0%E3%83%84%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%AF%E3%83%BC%E3%82%BA%E3%83%BB%E3%82%B5%E3%82%A6%E3%82%B9%20%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A2%85%E7%94%B01-13-1" target="_blank" rel="noopener" data-q="大阪梅田ツインタワーズ・サウス 大阪市北区梅田1-13-1" data-name="関西事業準備室" aria-label="関西事業準備室の地図を見る">地図</a></li>
+      </ol>
+    </div>
+    <figure class="ofc__map" data-rv="clip">
+      <figcaption>
+        <b><span class="w">中部・関東の拠点</span><span class="w">（グループ全体）</span></b>
+        <span class="ofc__key"><span class="w"><i class="k1"></i>静岡総合警備保障</span><span class="w"><i class="k2"></i>グループ会社（株式会社ジェイネット 三島事業所）</span></span>
+      </figcaption>
+      <div class="ofc__mapbox">
+        <span class="ofc__mapimg"><img src="../assets/group/map-chubu-kanto-b.png" alt="中部から関東にかけての地図。拠点の位置を点で示す" width="1400" height="1206" loading="lazy" decoding="async"></span>
+        <span class="ofc__pins" aria-hidden="true">
+          <i style="--x:44.29;--y:30.68;--n:0"></i>
+          <i style="--x:17;--y:68.91;--n:1"></i>
+          <i style="--x:38.29;--y:85.32;--n:2"></i>
+          <i style="--x:54;--y:76.78;--n:3"></i>
+          <i style="--x:57.5;--y:72.14;--n:4"></i>
+          <i style="--x:66.5;--y:70.9;--n:5"></i>
+          <i class="is-grp" style="--x:69.5;--y:68.82;--n:6"></i>
+          <i style="--x:85.5;--y:59.2;--n:7"></i>
+          <i style="--x:94.29;--y:43.53;--n:8"></i>
+        </span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- 8 沿革（縦の年表。年と年の間隔は、経過した年数に比例。事業のはじまりは p.is-biz＝軸の点に輪、区分「事業」） -->
+<section class="hist" id="history">
+  <div class="hist__in">
+    <header class="hist__head">
+      <p class="lbl" data-rv="fade"><i lang="en">History</i><span>沿革</span></p>
+      <h2 class="hist__h2" data-rv="fade"><span class="up">1987</span>年から、一歩ずつ。</h2>
+      <p class="hist__key" data-rv="fade"><i aria-hidden="true"></i>事業のはじまり</p>
+    </header>
+    <ol class="hist__list">
+      <li style="--g:0" class="is-key is-2" data-rv="rule"><b lang="en">1987</b><p class="is-em">会社設立<small>昭和62年</small></p><i class="hist__tag is-co">会社</i><p class="is-biz is-em"><span class="w">交通誘導警備</span><span class="w">分野へ参入</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:20" class="is-key is-gap is-2" data-rv="rule"><b lang="en">2007</b><p>清水営業所を開設</p><i class="hist__tag">拠点</i><p class="is-biz is-em"><span class="w">駐車場警備</span><span class="w">分野へ参入</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:1" class="is-key is-2" data-rv="rule"><b lang="en">2008</b><p>浜松営業所を開設</p><i class="hist__tag">拠点</i><p class="is-biz is-em"><span class="w">施設警備・</span><span class="w">雑踏警備分野へ</span><span class="w">参入</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:3" data-rv="rule"><b lang="en">2011</b><p><span class="w">東京に</span><span class="w">事業所を開設</span><small><span class="w">のちの</span><span class="w">株式会社ジェイネット</span></small></p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" data-rv="rule"><b lang="en">2012</b><p>三河営業所を開設<small><span class="w">2020年に</span><span class="w">名古屋営業所へ統合</span></small></p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" data-rv="rule"><b lang="en">2013</b><p>沼津営業所を開設</p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" class="is-key" data-rv="rule"><b lang="en">2014</b><p class="is-biz is-em"><span class="w">列車見張り警備</span><span class="w">分野へ参入</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:2" data-rv="rule"><b lang="en">2016</b><p>名古屋営業所を開設</p><i class="hist__tag">拠点</i></li>
+      <li style="--g:2" data-rv="rule"><b lang="en">2018</b><p>横浜営業所を開設</p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" data-rv="rule"><b lang="en">2019</b><p><span class="w">本社を</span><span class="w">現在地へ移転</span></p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" class="is-key" data-rv="rule"><b lang="en">2020</b><p class="is-biz is-em"><span class="w">ドライヘッドスパ</span><span class="w nb">「時間どろぼう」を</span><span class="w">開業</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:1" class="is-key" data-rv="rule"><b lang="en">2021</b><p class="is-biz is-em"><span class="w">温浴施設</span><span class="w nb">「湯ごころ ゆるり」の</span><span class="w">運営を開始</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:2" data-rv="rule"><b lang="en">2023</b><p>甲信営業所を開設<small>長野県・山梨県へ進出</small></p><i class="hist__tag">拠点</i></li>
+      <li style="--g:2" class="is-key is-2" data-rv="rule"><b lang="en">2025</b><p class="is-em"><span class="w">株式会社</span><span class="w nb">SPソリューションズを</span><span class="w">完全子会社化</span><small>福岡県へ進出</small></p><i class="hist__tag is-co">会社</i><p class="is-biz is-em"><span class="w">総合ビル管理の</span><span class="w">事業を開始</span></p><i class="hist__tag is-biz">事業</i></li>
+      <li style="--g:1" data-rv="rule"><b lang="en">2026</b><p><span class="w">関西事業準備室を</span><span class="w">開設</span></p><i class="hist__tag">拠点</i></li>
+      <li style="--g:1" data-rv="rule"><b lang="en">2027</b><p>柏営業所<small>予定</small></p><i class="hist__tag">拠点</i></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 9 採用 -->
+<section class="rec paper" id="recruit">
+  <div class="rec__in">
+    <header class="rec__head" data-rv="clip">
+      <p class="lbl lbl--en"><i lang="en">Careers</i><span>採用</span></p>
+      <h2 class="rec__h2"><span class="ln"><span>守る仕事に、</span></span><span class="ln"><span>就く。</span></span></h2>
+    </header>
+    <p class="rec__lead" data-rv="fade"><span class="w">建物の入口で。</span><span class="w">工事現場のそばで。</span><span class="w">祭りの人波のなかで。</span><br><span class="w">誰かの「いつもどおり」を</span><span class="w">支える仕事が、</span><span class="w">ここにあります。</span></p>
+    <ul class="rec__ph" data-rv="clip">
+      <li>
+        <figure class="tint"><picture><source type="image/avif" srcset="../assets/sokei/shisetsu-1-g-s.avif 640w, ../assets/sokei/shisetsu-1-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/shisetsu-1-g-l.jpg" srcset="../assets/sokei/shisetsu-1-g-s.jpg 640w, ../assets/sokei/shisetsu-1-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="建物の前で敬礼して車を迎える警備員" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+        <p><i lang="en">A</i>施設常駐警備</p>
+      </li>
+      <li>
+        <figure class="tint"><picture><source type="image/avif" srcset="../assets/sokei/kotsu-2-g-s.avif 640w, ../assets/sokei/kotsu-2-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/kotsu-2-g-l.jpg" srcset="../assets/sokei/kotsu-2-g-s.jpg 640w, ../assets/sokei/kotsu-2-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="道路工事の規制のそばに立つ警備員" width="1280" height="956" loading="lazy" decoding="async"></picture></figure>
+        <p><i lang="en">B</i>交通誘導警備</p>
+      </li>
+      <li>
+        <figure class="tint"><picture><source type="image/avif" srcset="../assets/sokei/zatto-1-g-s.avif 640w, ../assets/sokei/zatto-1-g-l.avif 1280w" sizes="(max-width:767px) 80vw, 420px"><img src="../assets/sokei/zatto-1-g-l.jpg" srcset="../assets/sokei/zatto-1-g-s.jpg 640w, ../assets/sokei/zatto-1-g-l.jpg 1280w" sizes="(max-width:767px) 80vw, 420px" alt="人通りのある場所で手を挙げて誘導する警備員" width="1280" height="868" loading="lazy" decoding="async"></picture></figure>
+        <p><i lang="en">C</i>雑踏警備</p>
+      </li>
+    </ul>
+    <div class="rec__jobs" data-rv="rule" style="--i:0">
+      <h3><i lang="en">01</i>仕事の種類</h3>
+      <ul>
+        <li>施設常駐警備</li>
+        <li>駐車場警備</li>
+        <li>交通誘導警備</li>
+        <li>雑踏警備</li>
+        <li>列車見張り</li>
+        <li>総合ビル管理</li>
+        <li>温浴・リラクゼーション</li>
+      </ul>
+    </div>
+    <div class="rec__edu" data-rv="rule" style="--i:1">
+      <h3><i lang="en">02</i>教育・資格</h3>
+      <p><span class="w">新任教育・現任教育を</span><span class="w">法令に基づいて実施し、</span><span class="w">警備員指導教育責任者が</span><span class="w">実地で指導します。</span></p>
+      <a class="lnk" href="#strength"><span>資格と教育を見る</span><svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg></a>
+    </div>
+    <a class="rec__go" href="https://wagasyade-saiyo.jp/shizuoka-sokei/" target="_blank" rel="noopener" data-rv="rule">
+      <span class="rec__go-en" lang="en">Recruiting Site</span>
+      <span class="rec__go-ja">採用サイトを見る</span>
+      <span class="rec__go-url" lang="en">wagasyade-saiyo.jp/shizuoka-sokei<small lang="ja">（外部サイトが開きます）</small></span>
+      <svg class="arw arw--l" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 12h118M106 2l12 10-12 10"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- 10 会社概要 -->
+<section class="co" id="company">
+  <div class="co__in">
+    <header class="co__head">
+      <p class="lbl"><i lang="en">Company</i><span>会社概要</span></p>
+      <h2 class="co__h2">会社概要</h2>
+      <figure class="co__ph"><picture><source type="image/avif" srcset="../assets/sokei/honsha-bldg-g.avif"><img src="../assets/sokei/honsha-bldg-g.jpg" alt="静岡総合警備保障ビルの外観。屋上と1階に社名の看板がある" width="820" height="1354" loading="lazy" decoding="async"></picture><figcaption>本社<span>静岡総合警備保障ビル</span></figcaption></figure>
+      <figure class="co__sign" id="hyoshiki">
+        <a href="../assets/sokei/hyoshiki.png" target="_blank" rel="noopener" aria-label="警備業法に基づく標識を大きく表示する"><img src="../assets/sokei/hyoshiki.png" alt="警備業法第6条に基づく標識。警備業者。認定をした公安委員会：静岡県公安委員会。認定の番号：第49000107号。有効期間：令和6年1月13日から令和11年1月12日まで。氏名又は名称：株式会社静岡総合警備保障。所在地：静岡県静岡市葵区川辺町二丁目4番13号" width="600" height="370" loading="lazy" decoding="async"></a>
+        <figcaption class="co__sign-cap">警備業法第6条に基づく標識</figcaption>
+      </figure>
+    </header>
+    <dl class="co__tbl">
+      <div><dt>商号</dt><dd>株式会社静岡総合警備保障</dd></div>
+      <div><dt>設立</dt><dd>昭和62年（1987年）12月1日</dd></div>
+      <div><dt>資本金</dt><dd>1,000万円</dd></div>
+      <div><dt>代表取締役</dt><dd>田澤 貴彦</dd></div>
+      <div><dt>本社</dt><dd><span class="w">静岡県静岡市葵区</span><span class="w">川辺町2丁目4番13号</span> <span class="w">静岡総合警備保障ビル2F</span></dd></div>
+      <div><dt>電話</dt><dd><a href="tel:0542040240">054-204-0240</a>（代表）<small>受付　平日 9:00〜18:00</small></dd></div>
+      <div><dt>事業内容</dt><dd>警備業務（施設・交通・雑踏 ほか）<br>総合ビル管理<br>温浴・リラクゼーション</dd></div>
+      <div><dt>警備業認定</dt><dd><span class="w">静岡県公安委員会</span> <span class="w">第49000107号</span></dd></div>
+      <div><dt>加盟団体</dt><dd><span class="w">全国警備業協会、</span><span class="w">静岡県警備業協会 ほか</span></dd></div>
+      <div><dt>損害賠償責任保険</dt><dd>1事故あたり10億円</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 11 お問い合わせ -->
+<section class="ct" id="contact">
+  <div class="ct__in">
+    <header class="ct__head">
+      <p class="lbl"><i lang="en">Contact</i><span>お問い合わせ</span></p>
+      <h2 class="ct__h2">まずは、お電話でも。</h2>
+    </header>
+    <p class="ct__tel" data-rv="line"><a href="tel:0542040240" lang="en" aria-label="電話 054-204-0240"><span class="ln"><span>054<span class="hy">-</span>204<span class="hy">-</span>0240</span></span></a></p>
+    <p class="ct__hours"><b>代表電話</b><span>受付　平日 9:00〜18:00</span></p>
+    <p class="fm__intro"><b>入力欄（見本）</b><span class="w">警備・建物管理の</span><span class="w">ご依頼、</span><span class="w">採用に関する</span><span class="w">ご質問を</span><span class="w">承ります。</span><small><span class="w">これは見本の入力欄です。</span><span class="w">送信はされません。</span></small></p>
+
+    <form class="fm" id="form" novalidate>
+      <div class="fm__grid">
+        <label class="fd"><span>お名前</span><input type="text" name="name" autocomplete="name"></label>
+        <label class="fd"><span>会社名</span><input type="text" name="company" autocomplete="organization"></label>
+        <label class="fd"><span>電話番号</span><input type="tel" name="tel" autocomplete="tel" inputmode="tel"></label>
+        <label class="fd"><span>メールアドレス</span><input type="email" name="email" autocomplete="email"></label>
+        <label class="fd fd--sel fd--wide"><span>種別</span>
+          <select name="type">
+            <option>警備のご依頼・ご相談</option>
+            <option>建物管理のご依頼・ご相談</option>
+            <option>採用について</option>
+            <option>その他</option>
+          </select>
+        </label>
+        <label class="fd fd--wide"><span>内容</span><textarea name="body" rows="4"></textarea></label>
+      </div>
+      <div class="fm__foot">
+        <button class="fm__btn" type="button" id="formBtn">
+          <span>入力内容を送る</span>
+          <svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg>
+        </button>
+        <p class="fm__msg" id="formMsg" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- 12 フッター -->
+<footer class="ft" id="footer">
+  <div class="ft__in">
+    <div class="ft__brand">
+      <img src="../assets/group/mark-128.png" alt="" width="98" height="128" loading="lazy">
+      <p><b>静岡総合警備保障グループ</b><i lang="en">SHIZUOKA SOGO KEIBI HOSHO GROUP</i></p>
+      <p class="ft__copy">安全・安心・快適を、<br>あらゆる地域の未来へ。</p>
+    </div>
+    <ul class="ft__grp">
+      <li class="is-now">
+        <p class="ft__role">静岡<em>このサイト</em></p>
+        <p class="ft__name"><a href="sokei.html" aria-current="page">株式会社静岡総合警備保障</a></p>
+        <p class="ft__biz"><span class="w">警備業務（施設・交通・雑踏 ほか）／</span><span class="w">総合ビル管理／</span><span class="w">温浴・リラクゼーション</span></p>
+      </li>
+      <li>
+        <p class="ft__role">静岡・関連会社</p>
+        <p class="ft__name"><a href="jaynet.html">株式会社ジェイネット<svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg></a></p>
+        <p class="ft__biz"><span class="w">軌道工事（JR東海管内）／</span><span class="w">総合ビル管理</span><span class="w">（エレベーター・</span><span class="w">エスカレーター点検）／</span><span class="w">物販（防犯・防災機器）</span></p>
+      </li>
+      <li>
+        <p class="ft__role">福岡・関連会社</p>
+        <p class="ft__name"><a href="sp.html">株式会社SPソリューションズ<svg class="arw" viewBox="0 0 44 10" aria-hidden="true"><path d="M0 5h42M37 1l5 4-5 4"/></svg></a></p>
+        <p class="ft__biz"><span class="w">セキュリティ事業／</span><span class="w">建物総合管理／</span><span class="w">フィールドアテンダント</span></p>
+      </li>
+    </ul>
+    <div class="ft__btm">
+      <p class="ft__addr"><span>株式会社静岡総合警備保障　</span><span>静岡県静岡市葵区川辺町2丁目4番13号 静岡総合警備保障ビル2F　</span><span><a href="tel:0542040240">054-204-0240</a></span></p>
+      <a class="ft__top" href="#top"><span lang="en">Page Top</span><i></i></a>
+      <p class="ft__sign"><a href="#hyoshiki">警備業法に基づく標識</a></p>
+      <p class="ft__note"><span class="w">検討用の見本です。</span><span class="w">掲載内容は確定前のものを含みます。</span></p>
+    </div>
+  </div>
+</footer>
+
+<!-- スマホ：画面下の固定 -->
+<nav class="dock" id="dock" aria-label="連絡先">
+  <a href="tel:0542040240"><i></i>電話する</a>
+  <a href="#contact"><i></i>問い合わせる</a>
+</nav>
+
+<script src="sokei.js" defer></script>
+</body>
+</html>
