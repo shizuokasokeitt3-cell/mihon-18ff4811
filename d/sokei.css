@@ -1618,7 +1618,7 @@ html:not(.js) .hero__lights{display:none}
 .nums__row li{align-content:center}
 
 /* 流れる帯（上の段）：項目が増えたので、速くなりすぎないよう一周の時間を延ばす */
-.band__row--a{animation-duration:230s}
+.band__row--a{animation-duration:80s} /* 2026-11-27 帯の文言を短くしたため、流れる速さが変わらないよう 230s から変更 */
 
 /* ==========================================================================
    2026-11-27 入力欄を枠で囲む
