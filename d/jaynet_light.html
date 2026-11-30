@@ -294,20 +294,6 @@
           </g>
         </svg>
         </div>
-        <!-- 立体図（2026-11-27）。表示できる端末では、上の線画の代わりにこれを出す（jaynet_zu.js） -->
-        <div class="zu" hidden>
-          <div class="zu__stage">
-            <canvas tabindex="0" role="img" aria-label="軌道の立体図。レール、枕木、道床の重なりと、軌間、枕木の間隔、交換する枕木を示す。左右の矢印キーで向きを変えられます"></canvas>
-            <div class="zu__labels" aria-hidden="true"></div>
-            <p class="zu__hint" aria-hidden="true">ドラッグで回せます</p>
-          </div>
-          <div class="zu__ctl" role="group" aria-label="図を見る向き">
-            <button type="button" data-v="naname" aria-pressed="true">斜めから</button>
-            <button type="button" data-v="danmen" aria-pressed="false">A 断面</button>
-            <button type="button" data-v="sokumen" aria-pressed="false">B 側面</button>
-            <button type="button" data-v="ue" aria-pressed="false">真上から</button>
-          </div>
-        </div>
         <figcaption><span>FIG. 01</span>軌道の断面と側面<ol class="steps" aria-hidden="true"><li>A 断面</li><li>B 側面</li><li>枕木交換</li></ol></figcaption>
       </figure>
       </div>
@@ -673,6 +659,5 @@
 </div>
 
 <script src="jaynet_light.js" defer></script>
-<script src="jaynet_zu.js" defer></script>
 </body>
 </html>

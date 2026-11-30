@@ -1201,35 +1201,3 @@ picture{display:contents}
 
 /* 2026-11-27 会社概要の写真を外したため、一覧を横いっぱいに使う */
 .co--solo .co__tbl { grid-column: 1 / -1; }
-
-/* ==========================================================================
-   2026-11-27 FIG.01 の立体図（線画の調子のまま、向きを変えられる図）
-   立体を表示できる端末では線画（.art__duo）を隠して .zu を出す。できない端末は線画のまま。
-   ========================================================================== */
-.zu[hidden] { display: none; }
-.has-zu .art__duo, .has-zu .steps { display: none; }
-.zu__stage { position: relative; aspect-ratio: 720 / 480; overflow: hidden; touch-action: pan-y; background-image: radial-gradient(rgba(240, 238, 232, .09) 1px, transparent 1.3px); background-size: 24px 24px; }
-.zu__stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; color: var(--fg);
-  background:
-    linear-gradient(currentColor, currentColor) 0 0 / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 0 / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 14px no-repeat; }
-.zu__stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.zu__stage canvas.is-drag { cursor: grabbing; }
-.zu__labels { position: absolute; inset: 0; pointer-events: none; }
-.zu .lb { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 0 6px; font-size: 13.5px; font-weight: 500; letter-spacing: .06em; line-height: 1.5; color: var(--fg); background: var(--zu-paper, transparent); opacity: 0; transition: opacity .3s; will-change: transform; }
-.zu .lb::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: currentColor; }
-.zu .lb::before { content: ""; position: absolute; left: 50%; top: calc(100% + 12px); width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: currentColor; }
-.zu .lb.is-on { opacity: 1; }
-.zu .lb--y { color: var(--y); }
-.zu .lb--dim::after, .zu .lb--dim::before { display: none; }
-.zu__hint { position: absolute; right: 20px; bottom: 16px; padding: 0 8px; font-size: 12px; letter-spacing: .06em; color: var(--fg-2); background: var(--zu-paper, transparent); pointer-events: none; }
-.zu__ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.zu__ctl button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-ui, currentColor); border-radius: 2px; background: transparent; color: var(--fg); font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .06em; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
-.zu__ctl button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--zu-paper, #101214); }
-@media (max-width: 599px) {
-  .zu__stage { aspect-ratio: 1 / 1; }
-  .zu .lb { font-size: 13px; }
-  .zu__ctl button { padding: 0 12px; }
-}
