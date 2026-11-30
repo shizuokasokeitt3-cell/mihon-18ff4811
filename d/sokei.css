@@ -1147,7 +1147,7 @@ html:not(.js) .hero__lights{display:none}
 .ft__brand b{display:block;font-family:var(--min);font-weight:500;font-size:17px;letter-spacing:.16em}
 .ft__brand i{display:block;margin-top:8px;font-family:var(--lat);font-size:12px;letter-spacing:.2em;color:var(--fg3)}
 .ft__brand .ft__copy{margin-top:28px;font-family:var(--min);font-size:15px;line-height:2;letter-spacing:.16em;color:var(--fg2)}
-.ft__grp{grid-column:5/13;display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--col-gap)}
+.ft__grp{grid-column:5/13;display:grid;grid-template-columns:repeat(2,1fr);column-gap:var(--col-gap)}
 .ft__grp li{border-top:1px solid var(--rule2);padding-top:20px}
 .ft__grp li.is-now{border-top-color:var(--acc)}
 .ft__role{font-size:13px;letter-spacing:.18em;color:var(--fg2);line-height:1.4;display:flex;justify-content:space-between;gap:8px}
@@ -1650,7 +1650,7 @@ picture{display:contents}
 
 /* ==========================================================================
    2026-11-27 ページをまたぐ切り替え
-   グループ3社のページを行き来するとき、画面を途切れさせずに入れ替える。
+   グループ2社のページを行き来するとき、画面を途切れさせずに入れ替える。
    対応していないブラウザでは、ふつうの切り替えになる。
    ========================================================================== */
 @view-transition{navigation:auto}

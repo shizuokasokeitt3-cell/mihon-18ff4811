@@ -294,6 +294,20 @@
           </g>
         </svg>
         </div>
+        <!-- 立体図（2026-11-27）。表示できる端末では、上の線画の代わりにこれを出す（jaynet_zu.js） -->
+        <div class="zu" hidden>
+          <div class="zu__stage">
+            <canvas tabindex="0" role="img" aria-label="軌道の立体図。レール、枕木、道床の重なりと、軌間、枕木の間隔、交換する枕木を示す。左右の矢印キーで向きを変えられます"></canvas>
+            <div class="zu__labels" aria-hidden="true"></div>
+            <p class="zu__hint" aria-hidden="true">ドラッグで回せます</p>
+          </div>
+          <div class="zu__ctl" role="group" aria-label="図を見る向き">
+            <button type="button" data-v="naname" aria-pressed="true">斜めから</button>
+            <button type="button" data-v="danmen" aria-pressed="false">A 断面</button>
+            <button type="button" data-v="sokumen" aria-pressed="false">B 側面</button>
+            <button type="button" data-v="ue" aria-pressed="false">真上から</button>
+          </div>
+        </div>
         <figcaption><span>FIG. 01</span>軌道の断面と側面<ol class="steps" aria-hidden="true"><li>A 断面</li><li>B 側面</li><li>枕木交換</li></ol></figcaption>
       </figure>
       </div>
@@ -425,9 +439,9 @@
       <p class="fig__t"><span>グループ全体</span><small><span class="nb">静岡総合警備保障グループ全体の数字です。</span><span class="nb">ジェイネット単体の数字ではありません。</span></small></p>
       <ul class="grp__list">
         <li class="num num--m"><p class="num__k">創業</p><p class="num__row"><span class="num__v" data-count="1987">1987</span><span class="num__u">年</span></p><p class="num__d">昭和62年</p></li>
-        <li class="num num--m"><p class="num__k">従業員数</p><p class="num__row"><span class="num__v" data-count="900">900</span><span class="num__u">名</span></p><p class="num__d">グループ全体</p></li>
-        <li class="num num--m"><p class="num__k">事業領域</p><p class="num__row"><span class="num__v" data-count="5">5</span><span class="num__u">領域</span></p><p class="num__d">グループ全体</p></li>
-        <li class="num num--m"><p class="num__k">拠点</p><p class="num__row"><span class="num__v" data-count="13">13</span><span class="num__u">拠点</span></p><p class="num__d"><span class="nb">グループ全体</span><span class="nb">（1府6県）</span></p></li>
+        <li class="num num--m"><p class="num__k">従業員数</p><p class="num__row"><span class="num__v" data-count="800">800</span><span class="num__u">名</span></p><p class="num__d">グループ全体</p></li>
+        <li class="num num--m"><p class="num__k">事業領域</p><p class="num__row"><span class="num__v" data-count="4">4</span><span class="num__u">領域</span></p><p class="num__d">グループ全体</p></li>
+        <li class="num num--m"><p class="num__k">拠点</p><p class="num__row"><span class="num__v" data-count="12">12</span><span class="num__u">拠点</span></p><p class="num__d"><span class="nb">グループ全体</span><span class="nb">（1府5県）</span></p></li>
       </ul>
     </div>
     <div class="fig__own">
@@ -464,7 +478,7 @@
       <dl class="ql__r" style="--i:1"><dt><i aria-hidden="true">02</i>軌道工事（建設業）の開始</dt><dd><b>2020</b>年</dd></dl>
       <div class="ql__r ql__r--txt" style="--i:2">
         <h3 class="ql__h"><i aria-hidden="true">03</i>静岡総合警備保障<span class="nb">グループの一員</span></h3>
-        <p class="ql__p">静岡総合警備保障グループは、警備を中核に、総合ビル管理・軌道工事・温浴／リラクゼーション、フィールドアテンダントまでを手がける企業グループです。ジェイネットはその一員として、鉄道インフラ・ビル管理・物販を担っています。</p>
+        <p class="ql__p">静岡総合警備保障グループは、警備を中核に、総合ビル管理・軌道工事・温浴／リラクゼーションまでを手がける企業グループです。ジェイネットはその一員として、鉄道インフラ・ビル管理・物販を担っています。</p>
       </div>
     </div>
   </div>
@@ -643,10 +657,6 @@
         <p class="ft__co">株式会社ジェイネット<small>このサイト</small></p>
         <p>軌道工事／総合ビル管理／物販</p>
       </li>
-      <li>
-        <a href="sp.html"><span class="ft__co">株式会社SPソリューションズ</span><span class="arw" aria-hidden="true"></span></a>
-        <p>セキュリティ事業／建物総合管理／<span class="nb">フィールドアテンダント</span></p>
-      </li>
     </ul>
   </div>
 
@@ -663,5 +673,6 @@
 </div>
 
 <script src="jaynet_light.js" defer></script>
+<script src="jaynet_zu.js" defer></script>
 </body>
 </html>

@@ -1147,7 +1147,7 @@ html:not(.js) .hero__lights{display:none}
 .ft__brand b{display:block;font-family:var(--min);font-weight:500;font-size:17px;letter-spacing:.16em}
 .ft__brand i{display:block;margin-top:8px;font-family:var(--lat);font-size:12px;letter-spacing:.2em;color:var(--fg3)}
 .ft__brand .ft__copy{margin-top:28px;font-family:var(--min);font-size:15px;line-height:2;letter-spacing:.16em;color:var(--fg2)}
-.ft__grp{grid-column:5/13;display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--col-gap)}
+.ft__grp{grid-column:5/13;display:grid;grid-template-columns:repeat(2,1fr);column-gap:var(--col-gap)}
 .ft__grp li{border-top:1px solid var(--rule2);padding-top:20px}
 .ft__grp li.is-now{border-top-color:var(--acc)}
 .ft__role{font-size:13px;letter-spacing:.18em;color:var(--fg2);line-height:1.4;display:flex;justify-content:space-between;gap:8px}
@@ -1799,7 +1799,7 @@ picture{display:contents}
 
 /* ==========================================================================
    2026-11-27 ページをまたぐ切り替え
-   グループ3社のページを行き来するとき、画面を途切れさせずに入れ替える。
+   グループ2社のページを行き来するとき、画面を途切れさせずに入れ替える。
    対応していないブラウザでは、ふつうの切り替えになる。
    ========================================================================== */
 @view-transition{navigation:auto}
@@ -1809,4 +1809,20 @@ picture{display:contents}
 ::view-transition-new(root){animation:nav-in .5s ease .08s both}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* ==========================================================================
+   2026-11-27 最初の画面：写真に重なる小さな文字の読みやすさ
+   3カットとも測ると、濃紺の文字が濃紺の制服・制帽に重なる所で明暗の差が足りなかった
+   （SINCE 1987、説明文、飾りの 01—03 と Scroll）。顔には白を掛けず、
+   文字のすぐ後ろにだけ白を足す（見出しは今のぼかしで足りているので変えない）。
+   ========================================================================== */
+/* 細い小さな字は、字の周りのぼかしだけでは制服の濃紺に負けるので、字の後ろに小さな白い霞を置く（寸法・位置は変えない） */
+.hero__eyebrow span,.hero__reel,.hero__scroll span{
+  background:rgba(250,248,243,.8);box-shadow:0 0 10px 7px rgba(250,248,243,.8);
+  text-shadow:0 0 2px #faf8f3,0 0 5px #faf8f3;
+}
+.hero__reel,.hero__scroll{color:var(--fg)}   /* 飾りの小さな英数字も、薄めずに濃紺のまま */
+.hero__lead{
+  text-shadow:0 0 3px rgba(250,248,243,.95),0 0 7px rgba(250,248,243,.95),0 0 12px rgba(250,248,243,.95),0 0 20px rgba(250,248,243,.8);
 }
