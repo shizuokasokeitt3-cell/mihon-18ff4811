@@ -1041,10 +1041,60 @@
   }
 
   /* ---------- 切り替え役：高品質版が使えればそれを、だめならこれまでの映像（2D）を使う ---------- */
+  var SELF = doc.currentScript && doc.currentScript.src || '';
+  /* 描画の支援（GPU）があるかを、表示を止めないよう裏（Worker）で確かめる。'hw'=あり／'soft'=なし／'unknown'=判定できず */
+  var PROBE_SRC = "try{var c=new OffscreenCanvas(1,1),g=c.getContext('webgl2',{failIfMajorPerformanceCaveat:true});" +
+    "if(!g){var g2=new OffscreenCanvas(1,1).getContext('webgl2');postMessage(g2?'soft':'unknown')}" +
+    "else{var e=g.getExtension('WEBGL_debug_renderer_info'),r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';" +
+    "postMessage(/swiftshader|llvmpipe|software|basic render/i.test(r)?'soft':'hw')}}catch(e){postMessage('unknown')}";
+  function probeGpu(cb) {
+    var done = false, w = null, url = '';
+    function fin(v) {
+      if (done) return; done = true;
+      try { if (w) w.terminate(); if (url) win.URL.revokeObjectURL(url); } catch (e) {}
+      cb(v);
+    }
+    try {
+      if (!win.Worker || !win.OffscreenCanvas || !win.Blob || !win.URL) { fin('unknown'); return; }
+      url = win.URL.createObjectURL(new win.Blob([PROBE_SRC], { type: 'text/javascript' }));
+      w = new win.Worker(url);
+      w.onmessage = function (e) { fin(e.data === 'hw' || e.data === 'soft' ? e.data : 'unknown'); };
+      w.onerror = function () { fin('unknown'); };
+      win.setTimeout(function () { fin('unknown'); }, 2000);
+    } catch (e) { fin('unknown'); }
+  }
+
   win.JaynetHero = {
     create: function (cv, Scene2D) {
-      var want = true, m = /[?&]gl=([01])/.exec(win.location.search);
-      if (m) want = m[1] === '1';
+      var want = true, forced = false, m = /[?&]gl=([01])/.exec(win.location.search);
+      if (m) { want = m[1] === '1'; forced = want; }
+      var gpu = null, gpuCb = null, pimg = null, pkey = '';
+      /* 描画の支援が無い端末向け：動く映像の代わりに、同じ場面の1枚の絵を出す */
+      function paintPoster() {
+        if (mode !== 'poster' || !pimg || !pimg.naturalWidth) return;
+        var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+        var d = Math.min(win.devicePixelRatio || 1, 2), W = Math.round(w * d), H = Math.round(h * d);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        var c = cv.getContext('2d'); if (!c) return;
+        var s = Math.max(W / pimg.naturalWidth, H / pimg.naturalHeight), dw = pimg.naturalWidth * s, dh = pimg.naturalHeight * s;
+        c.drawImage(pimg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        cv.style.opacity = '1';
+      }
+      function loadPoster() {
+        var key = cv.clientHeight > cv.clientWidth ? 'p' : 'l';
+        if (key === pkey) { paintPoster(); return; }
+        pkey = key;
+        var im = new win.Image();
+        im.decoding = 'async';
+        im.onload = function () { if (pkey !== key) return; pimg = im; paintPoster(); };
+        im.onerror = function () { if (pkey === key && !pimg) { cv.style.opacity = '1'; doc.documentElement.classList.add('cv-off'); } };
+        try { im.src = new win.URL('../assets/jaynet/hero-still-' + key + '.webp', SELF || win.location.href).href; } catch (e) { im.onerror(); }
+      }
+      function poster() {
+        mode = 'poster'; setAttr('still:img');
+        cv.style.opacity = '0'; cv.style.transition = 'opacity .5s ease';
+        loadPoster();
+      }
       var impl = null, glcv = null, mode = '2d', started = null, useIn = false, vis = true, skipped = false, booting = false, reqAt = 0;
       function setAttr(v) { doc.documentElement.setAttribute('data-hero', v); }
       function err(e) { win.__heroErr = String(e && e.message || e); }
@@ -1097,12 +1147,18 @@
       function request() {
         if (mode !== 'pending' || booting) return;
         booting = true; reqAt = win.performance.now();
-        win.requestAnimationFrame(function () { win.requestAnimationFrame(function () { win.setTimeout(boot, 0); }); });
+        win.requestAnimationFrame(function () { win.requestAnimationFrame(function () { win.setTimeout(function () {
+          var go = function (v) { if (mode !== 'pending') return; if (v === 'soft' && !forced) poster(); else boot(); };
+          if (gpu) go(gpu); else gpuCb = go;
+        }, 0); }); });
       }
-      if (want) { mode = 'pending'; setAttr('gl:wait'); }
+      if (want) {
+        mode = 'pending'; setAttr('gl:wait');
+        probeGpu(function (v) { gpu = v; win.__heroGpu = v; if (gpuCb) { var f = gpuCb; gpuCb = null; f(v); } });
+      }
       else { impl = Scene2D(cv); setAttr('2d'); if (!impl) return null; }
       function guard(name, args) {
-        if (mode === 'pending') return undefined;
+        if (mode === 'pending' || mode === 'poster') return undefined;
         if (mode === 'gl') {
           try { return impl[name].apply(impl, args); } catch (e) { err(e); to2d('error'); return impl && impl[name] ? impl[name].apply(impl, args) : undefined; }
         }
@@ -1112,19 +1168,21 @@
         still: function () {
           started = 'still';
           if (mode === 'pending') { request(); return; }
+          if (mode === 'poster') return;
           if (mode === 'gl') { try { impl.still(); return; } catch (e) { err(e); to2d('error'); return; } }
           if (impl) impl.still();
         },
         start: function (useIntro) {
           started = 'run'; useIn = !!useIntro;
           if (mode === 'pending') { request(); return; }
+          if (mode === 'poster') return;
           if (mode === 'gl') { try { impl.start(useIntro); return; } catch (e) { err(e); to2d('error'); return; } }
           if (impl) impl.start(useIntro);
         },
         skip: function () { if (mode === 'pending') { skipped = true; return; } return guard('skip', []); },
         introLeft: function () { if (mode === 'pending') return useIn && !skipped ? 1500 : 0; return guard('introLeft', []) || 0; },
         setVisible: function (v) { vis = v; return guard('setVisible', [v]); },
-        refit: function () { return guard('refit', []); },
+        refit: function () { if (mode === 'poster') { loadPoster(); return; } return guard('refit', []); },
         mode: function () { return mode; },
         state: function () { return impl && impl.state ? impl.state() : null; }
       };
