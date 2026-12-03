@@ -794,7 +794,8 @@
     };
   }
 
-  var cv = $('#scene'), scene = cv ? Scene(cv) : null;
+  /* 高品質版（jaynet_hero_gl.js）が読み込まれていればそれを使い、使えない端末ではこの Scene（2D）に切り替わる */
+  var cv = $('#scene'), scene = cv ? (win.JaynetHero ? win.JaynetHero.create(cv, Scene) : Scene(cv)) : null;
 
   function ready() {
     root.classList.add('ready');
