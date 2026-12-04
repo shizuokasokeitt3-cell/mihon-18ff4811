@@ -1605,43 +1605,65 @@
       hy = hy0 + (Math.sin(t * .83) * 1.1 + Math.sin(t * 2.07) * .35 + Math.sin(t * 9.7) * .22) * dpr * ramp;
     }
 
-    var slowRuns = 0, qN = 0, qSum = 0, qStage = 0, onFreeze = null, fSlow = 0, fVery = 0;
+    var slowRuns = 0, qN = 0, qSum = 0, qStage = 0, onFreeze = null, fSlow = 0, fVery = 0, runT = 0, half = false, halfSkip = false;
+    /* 確認用：?dbg=1 を付けると、コマ数や段階を画面の左下に出す */
+    var dbgEl = null, dN = 0, dAcc = 0, dMax = 0, dbgGpu = '', dbgStop = '';
+    if (/[?&]dbg=1/.test(win.location.search)) {
+      try { var di = gl.getExtension('WEBGL_debug_renderer_info'); dbgGpu = di ? String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)).slice(0, 60) : ''; } catch (e) {}
+      dbgEl = win.document.createElement('div');
+      dbgEl.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.72);color:#fff;font:12px/1.5 monospace;padding:6px 8px;max-width:92vw;white-space:pre-wrap;pointer-events:none';
+      win.document.body.appendChild(dbgEl);
+    }
+    function dbgShow(raw) {
+      if (!dbgEl) return;
+      dN++; dAcc += raw; if (raw > dMax) dMax = raw;
+      if (dAcc > .5 || dbgStop) {
+        dbgEl.textContent = Math.round(dN / Math.max(dAcc, .001)) + 'コマ/秒  最長' + Math.round(dMax * 1000) + 'ms' + (dbgStop ? '  【' + dbgStop + '】' : '') + '\n段階' + tier + ' 画質' + qual.toFixed(2) + (lite ? ' 軽い段階' : ' 標準') + (half ? ' 1コマおき' : '') + '  ' + W + 'x' + H + ' 密度' + (win.devicePixelRatio || 1) + '\n頂点' + townN + '  ' + dbgGpu;
+        dN = 0; dAcc = 0; dMax = 0;
+      }
+    }
     function frame(now) {
       raf = 0;
       if (!running || !visible || lost) return;
+      if (half && (halfSkip = !halfSkip)) { raf = win.requestAnimationFrame(frame); return; }   /* 1コマおきに描く（間隔をそろえる） */
       var raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
-      /* 極端に遅い端末（毎秒10コマ未満）：まず最も軽い設定にし、それでも遅ければ動きを止めて1枚の絵として見せる */
-      if (qStage < 2 && intro >= 1 && raw < 3) {
+      if (intro >= 1) runT += Math.min(raw, .1);
+      /* 遅い端末への対応。読み込み直後の引っかかりで誤って止めないよう、動き始めて2秒たってから判定する */
+      /* 極端に遅い端末（毎秒10コマ未満が続く）：まず最も軽い設定にし、それでも遅ければ動きを止めて1枚の絵として見せる */
+      if (qStage < 2 && runT > 2 && raw < 3) {
         if (++qN > 2) {
           qSum += raw;
-          if (qN === 5) {
-            var qa = qSum / 3; qN = 0; qSum = 0;
+          if (qN === 10) {
+            var qa = qSum / 8; qN = 0; qSum = 0;
             if (qa > .1) {
-              if (qStage === 0 && qa < .2) { qStage = 1; tier = 0; qual = Math.min(qual, .6); try { resize(); } catch (e) {} }
-              else { qStage = 2; try { step(dt); draw(); } catch (e) {} running = false; if (onFreeze) onFreeze(); return; }
+              if (qStage === 0) { qStage = 1; tier = 0; qual = Math.min(qual, .6); try { resize(); } catch (e) {} }
+              else { qStage = 2; try { step(dt); draw(); } catch (e) {} running = false; dbgStop = '停止：毎秒10コマ未満'; dbgShow(raw); if (onFreeze) onFreeze(); return; }
             } else qStage = 2;
           }
         }
       }
-      /* コマ落ちが続くときは、段階的に軽くする：画素を減らす → 砕石の段数を減らす。それでも重ければ、これまでの映像に切り替える */
-      if (raw < .5 && ++fN > 10) {
-        fSum += raw; if (raw > .028) fSlow++; if (raw > .045) fVery++;
+      /* コマ落ちが続くときは、段階的に軽くする：画素を減らす → 段階を下げる → 1コマおきに描く。それでも重ければ動きを止める */
+      if (runT > 2 && raw < .5 && ++fN > 10) {
+        if (raw > (half ? .045 : .028)) fSlow++; if (raw > (half ? .075 : .045)) fVery++;
         if (fN === 50) {
           /* 一時的な引っかかりで誤って下げないよう、40コマのうち6割以上が遅いときだけ「遅い」とみなす */
-          var avg = fSum / 40, slow = fSlow >= 24, very = fVery >= 24; fSlow = 0; fVery = 0;
+          var slow = fSlow >= 24, very = fVery >= 24; fSlow = 0; fVery = 0;
           if (slow) {
             slowRuns++;
             if (very && (qual > .62 || tier > 0)) { qual = Math.min(qual, .62); tier = 0; resize(); }      /* とても遅い：一気に最も軽い段階へ */
             else if (qual > .62 && (win.devicePixelRatio || 1) > 1) { qual *= .8; resize(); }
             else if (tier > 0) { tier--; resize(); }
-            else if (very && slowRuns > 2) {                                                                /* 最も軽くしても遅い：動きを止めて1枚の絵として見せる */
-              if (onFreeze) { try { step(dt); draw(); } catch (e) {} running = false; onFreeze(); return; }
+            else if (!half) { half = true; slowRuns = 0; }                                                   /* 最も軽くしても遅い：1コマおきに描いて、動きの間隔をそろえる */
+            else if (very && slowRuns > 2) {                                                                /* それでも遅い：動きを止めて1枚の絵として見せる */
+              dbgStop = '停止：最も軽くしても遅い';
+              if (onFreeze) { try { step(dt); draw(); } catch (e) {} running = false; dbgShow(raw); onFreeze(); return; }
               if (onFail) { onFail('slow'); return; }
             }
           }
-          fN = 0; fSum = 0;
+          fN = 0;
         }
       }
+      dbgShow(raw);
       try { step(dt); draw(); } catch (e) { if (onFail) onFail('draw'); return; }
       raf = win.requestAnimationFrame(frame);
     }
