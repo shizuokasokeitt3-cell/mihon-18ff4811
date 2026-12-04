@@ -1168,6 +1168,7 @@ html:not(.js) .hero__lights{display:none}
 .ft__top span{letter-spacing:.34em}
 .ft__top i{position:relative;width:1px;height:36px;background:var(--rule2);overflow:hidden}
 .ft__top i::after{content:"";position:absolute;inset:0;background:var(--acc);transform:translate3d(0,101%,0);transition:transform .8s var(--e-io)}
+.ft__cr{grid-column:1/3;font-size:13px;color:var(--fg2);letter-spacing:.08em;line-height:1.8}
 .ft__note{grid-column:1/3;font-size:13px;color:var(--fg2);letter-spacing:.08em;line-height:1.8}
 @media (hover:hover){
   .ft__name a:hover .arw{transform:translate3d(8px,0,0)}
@@ -1409,6 +1410,7 @@ html:not(.js) .hero__lights{display:none}
   .ft__grp{grid-template-columns:1fr;row-gap:36px}
   .ft__btm{grid-template-columns:1fr}
   .ft__top{justify-self:start}
+  .ft__cr{grid-column:1;font-size:14px}
   .ft__note{grid-column:1}
   .ft__biz{font-size:14px}
   .fm__btn{font-size:17px}
