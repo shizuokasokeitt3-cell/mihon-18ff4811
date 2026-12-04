@@ -53,6 +53,7 @@
     '  vec3 s=vec3(dot(w,uS0.xyz)+uS0.w, dot(w,uS1.xyz)+uS1.w, dot(w,uS2.xyz)+uS2.w)*.5+.5;',
     '  if(s.x<=0.||s.x>=1.||s.y<=0.||s.y>=1.||s.z>=1.) return 1.;',
     '  s.z-=.0003; float e=uS3.x;',
+    '  if(uS3.w>.5) return mix(1.,texture(uSh,s),smoothstep(uS3.y,uS3.y-25.,p.z));',   /* 軽い段階：1点だけ読む */
     '  float a=texture(uSh,s)*.28+(texture(uSh,s+vec3(e*1.4,e*.6,0.))+texture(uSh,s+vec3(-e*.6,e*1.4,0.))+texture(uSh,s+vec3(-e*1.4,-e*.6,0.))+texture(uSh,s+vec3(e*.6,-e*1.4,0.)))*.18;',
     '  return mix(1.,a,smoothstep(uS3.y,uS3.y-25.,p.z));',
     '}',
@@ -396,8 +397,9 @@
     '  if(m>10.5) discard;',                                              /* 影を落とすだけの形（架線柱など）は描かない */
     '  vec3 Ng=N, V=normalize(vec3(-vP.x,uCam.w-vP.y,-vP.z));',
     '  float fw0=max(fwidth(vM.x),fwidth(vM.y));',
-    '  float n1=vn2(vM.xy*1.3+sd*37.)*.5+vn2(vM.xy*4.1+sd*11.)*.3+mix(.5,vn2(vM.xy*13.),smoothstep(.06,.015,fw0))*.2; n1=clamp((n1-.5)*1.9+.5,0.,1.);',   /* 大きなむら＋細かいざらつき */
-    '  float n2=mix(.5,vn2(vM.xy*9.+sd*5.)*.6+vn2(vM.xy*31.)*.4,smoothstep(.03,.008,fw0)); n2=clamp((n2-.5)*1.8+.5,0.,1.);',
+    '  float k13=smoothstep(.06,.015,fw0)*(1.-uS3.w), k9=smoothstep(.03,.008,fw0)*(1.-uS3.w);',   /* 細かいざらつきは近くだけ。軽い段階では省く */
+    '  float n1=vn2(vM.xy*1.3+sd*37.)*.5+vn2(vM.xy*4.1+sd*11.)*.3+(k13>0. ? mix(.5,vn2(vM.xy*13.),k13) : .5)*.2; n1=clamp((n1-.5)*1.9+.5,0.,1.);',   /* 大きなむら＋細かいざらつき */
+    '  float n2=k9>0. ? mix(.5,vn2(vM.xy*9.+sd*5.)*.6+vn2(vM.xy*31.)*.4,k9) : .5; n2=clamp((n2-.5)*1.8+.5,0.,1.);',
     '  vec3 alb; float spec=0.; float wrap=0.; vec3 emi=vec3(0.); float leaf=0.;',
     '  if(m<.5 || (m>4.5 && m<5.5)){',
     '    float st=fract(sd*5.37);',
@@ -458,12 +460,12 @@
     '    float ct=vn3(lp*2.6+sd*9.)*.6+vn3(lp*6.5)*.4;',
     '    vec3 od=vec3(vM.xy,1.-abs(vM.x)-abs(vM.y)); float ot=max(-od.z,0.); od.xy+=mix(vec2(ot),vec2(-ot),step(0.,od.xy)); od=normalize(od);',   /* 木の中心からの向き */
     '    float rimL=dot(N,V);',                                            /* かたまりの面の向き（輪郭と裏側を見つける） */
-    '    float nearL=smoothstep(75.,28.,vP.z), nearF=smoothstep(30.,10.,vP.z), openL=smoothstep(.5,.92,nl);',
-    '    float c2=vn3(lp*13.+sd*3.);',
+    '    float nearL=smoothstep(75.,28.,vP.z), nearF=smoothstep(30.,10.,vP.z)*(1.-uS3.w), openL=smoothstep(.5,.92,nl);',
+    '    float c2=nearF>0. ? vn3(lp*13.+sd*3.) : .5;',
     '    float cutv=smoothstep(.36,.64,mix(ct,ct*.5+c2*.5,nearF));',
     '    float thr=min(.02+abs(rimL)*1.9+(1.-nearL)*.7, mix(1.5,.6,smoothstep(.15,.6,openL*nearL)));',   /* 輪郭をちぎる＋外側の葉にすき間をあける */
     '    if(cutv>thr+smoothstep(45.,75.,vP.z)) discard;',
-    '    float lf=vn3(lp*3.7+5.3), lf2=mix(.5,vn3(lp*21.),nearF);',
+    '    float lf=vn3(lp*3.7+5.3), lf2=nearF>0. ? mix(.5,vn3(lp*21.),nearF) : .5;',
     '    float kd=fract(sd*4.3);',
     '    vec3 lc=mix(vec3(.05,.10,.04),vec3(.20,.29,.09),n2);',
     '    lc=mix(lc,vec3(.30,.33,.10),step(.7,kd)*.5);',                   /* 黄みがかった木 */
@@ -618,7 +620,7 @@
 
     /* 寸法（m）。これまでの映像と同じ値 */
     var HALF = .5335, RW = .07, SP = .62, FAR = 240, GS = 42, SS = 252, SPEED = 3.0, TXc = 4.6;
-    var W = 0, H = 0, dpr = 1, cssW = 0, cssH = 0, portrait = false, small = false;
+    var W = 0, H = 0, dpr = 1, cssW = 0, cssH = 0, portrait = false, small = false, lite = false;   /* lite：軽い段階（スマホの幅、または重くて段階を下げた端末） */
     var vx0 = 0, hy0 = 0, vx = 0, hy = 0, f = 1, camH = 1.2, zN = 3, want = 100, kc = 0;
     var xL = -2.75, xR = 7.35, sigX = -2.2;
     var lights = [], motes = [];
@@ -907,6 +909,7 @@
       /* 木。far：遠くに置く木（葉のかたまりを減らす）。nw：あとから足した木（建物の並びを決める乱数 R を使わない） */
       function tree(x, z, sd, far, nw) {
         var h, r, con, i, k, n0;
+        if (lite) { if (nw) return; far = true; }             /* 軽い段階：足した木は置かず、葉のかたまりを減らす */
         if (nw) { h = 2.4 + R2() * 1.8; r = 1.3 + R2() * 1.0; con = R2() < .16; }
         else {                                             /* これまでと同じ回数だけ R を進める */
           h = 2.4 + R() * 1.8; r = 1.3 + R() * 1.0; con = R() < .16;
@@ -932,7 +935,7 @@
           var s0 = [top[0], h - .15 - R2() * .7, top[2]];
           var e = [top[0] + Math.cos(an) * ce * len, s0[1] + Math.sin(el) * len + .2, top[2] + Math.sin(an) * ce * len];
           cyl(s0, e, .075, .028, 4, sd, 5);
-          blob(e[0], e[1] + r * .1, e[2], r * (.42 + R2() * .14), sd, R2(), .85, 6, 10, Cc, Cr);
+          blob(e[0], e[1] + r * .1, e[2], r * (.42 + R2() * .14), sd, R2(), .85, lite ? 5 : 6, lite ? 8 : 10, Cc, Cr);
           var m = far ? 1 : 2 + (R2() * 2 | 0);
           for (k = 0; k < m; k++) {
             var a2 = R2() * 6.283, e2 = -.4 + R2() * 1.3, d2 = r * (.32 + R2() * .16), c2 = Math.cos(e2);
@@ -944,7 +947,7 @@
           blob(Cc[0] + Math.cos(a3) * d3, Cc[1] + r * (.35 + R2() * .25), Cc[2] + Math.sin(a3) * d3, r * (.34 + R2() * .16), sd, R2(), .85, 5, 8, Cc, Cr);
         }
       }
-      function bush(x, z, r, sd) { blob(x, r * .55, z, r, sd, R(), .7, 5, 9); }
+      function bush(x, z, r, sd) { blob(x, r * .55, z, r, sd, R(), .7, lite ? 4 : 5, lite ? 7 : 9); }
       /* 車：側面の輪郭（後ろ→前、長さと高さ）を幅の方向に押し出す。前は +z。kind 0 ハッチバック 1 軽の箱形 2 セダン */
       var CARC = [15, 11, 5, 13, 2, 12, 11, 15];
       function car(kind, col) {
@@ -983,6 +986,7 @@
       }
       /* 自転車（前は +z） */
       function bike(col) {
+        if (lite) return;
         var K = PAL(5), C = PAL(col, 1), M = PAL(11), i;
         function ring(zc) { for (i = 0; i < 12; i++) { var a0 = i * .5236, a1 = a0 + .5236; beam(0, zc + Math.cos(a0) * .33, .33 + Math.sin(a0) * .33, zc + Math.cos(a1) * .33, .33 + Math.sin(a1) * .33, .035, .035, 6, K); } }
         ring(-.52); ring(.52);
@@ -1010,6 +1014,7 @@
       }
       /* 鉢植え */
       function planter(x, z, sd) {
+        if (lite) { R2(); R2(); return; }
         box(x - .16, x + .16, 0, .28, z - .3, z + .3, 6, 6, PAL(7));
         blob(x, .42, z, .25, sd, R2(), .8, 4, 7);
         var c = PAL([14, 1, 15, 2][R2() * 4 | 0]), k;
@@ -1094,7 +1099,7 @@
               for (q = z + .3 + 3.4; q < z + lot - 1.2; q += 3.4) { var Xd = mm(face, face + tw * .95); box(Xd[0], Xd[1], k * 2.9 + .05, k * 2.9 + 2.75, q, q + .05, 9, 9, sd); }   /* 隣との仕切り */
             }
             if (R() < .45) { q = R() < .5 ? z + .05 : z + lot - .2; X = mm(face, face + tw * 1.05); boxL(X[0], X[1], h * .42, h * .42 + 3.4, q, q + .15, 10, R()); }   /* 壁から突き出す縦の看板 */
-            for (k = 1; k < fl; k++) for (q = z + .5; q < z + lot - 3; q += 3.4) if (R2() < .3) {      /* ベランダの洗濯物 */
+            for (k = 1; k < fl; k++) for (q = z + .5; q < z + lot - 3; q += 3.4) if (!lite && R2() < .3) {      /* ベランダの洗濯物 */
               var lx = face + tw * .62, ly = k * 2.9 + 1.98, lq = q + .2, ln = 3 + (R2() * 4 | 0);
               box(lx - .012, lx + .012, ly, ly + .024, q + .1, q + 3.2, 6, 6, PAL(11));
               while (ln-- && lq < q + 2.9) { var lw = .3 + R2() * .3, lh = .4 + R2() * .35; box(lx - .01, lx + .01, ly - lh, ly, lq, lq + lw, 6, 6, PAL([15, 0, 12, 3, 14, 11, 15][R2() * 7 | 0])); lq += lw + .08 + R2() * .2; }
@@ -1318,7 +1323,7 @@
 
     /* 影の画像：光の向きに合わせた座標で、手前〜115m先・左右の町並みが入る範囲を写す */
     /* 影を落とす向きは、色づけの光（約13度）より高い30度にしている。13度のままだと右側の建物の影が線路全体を覆ってしまうため */
-    var SHN = 0, tSh = null, fbSh = null, shOn = false, shM = null;
+    var SHN = 0, tSh = null, fbSh = null, shOn = false, shM = null, shT = null, shDm = -1, shCnt = 0;
     var shB = (function () {
       var L = [.4188, .5, .7580], rl = Math.sqrt(L[0] * L[0] + L[2] * L[2]), Rv = [L[2] / rl, 0, -L[0] / rl];
       var Uv = [L[1] * Rv[2] - L[2] * Rv[1], L[2] * Rv[0] - L[0] * Rv[2], L[0] * Rv[1] - L[1] * Rv[0]];
@@ -1333,7 +1338,7 @@
       var n = (small || tier < 2) ? 1024 : 2048;
       if (n === SHN && tSh) return;
       if (tSh) { gl.deleteTexture(tSh); gl.deleteFramebuffer(fbSh); }
-      SHN = n; shOn = false;
+      SHN = n; shOn = false; shT = null;
       try {
         tSh = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tSh);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, n, n, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -1350,6 +1355,9 @@
     function drawShadow() {
       if (!shOn || !townN) { shM = null; return; }
       var B = shB, dm = dist % TOWN_P, wr = B.mx[0] - B.mn[0], wu = B.mx[1] - B.mn[1], wl = B.mx[2] - B.mn[2];
+      /* 軽い段階では影の画像を3コマに1回だけ描き直す（間のコマは前の画像を、進んだぶんずらして読む） */
+      var redraw = !lite || !shT || dm < shDm || (++shCnt % 3 === 0); shDm = dm;
+      if (redraw) {
       var tr = wr / SHN, tu = wu / SHN;
       var cr = Math.round(((B.mx[0] + B.mn[0]) / 2 + dm * B.R[2]) / tr) * tr;     /* 画素の格子に合わせて、影の縁がちらつかないようにする */
       var cu = Math.round(((B.mx[1] + B.mn[1]) / 2 + dm * B.U[2]) / tu) * tu;
@@ -1357,7 +1365,7 @@
       var T0 = [B.R[0] * 2 / wr, B.R[1] * 2 / wr, B.R[2] * 2 / wr, -cr * 2 / wr];
       var T1 = [B.U[0] * 2 / wu, B.U[1] * 2 / wu, B.U[2] * 2 / wu, -cu * 2 / wu];
       var T2 = [-B.L[0] * 2 / wl, -B.L[1] * 2 / wl, -B.L[2] * 2 / wl, cl * 2 / wl];
-      shM = [T0.slice(0, 3).concat(T0[3] + dm * T0[2]), T1.slice(0, 3).concat(T1[3] + dm * T1[2]), T2.slice(0, 3).concat(T2[3] + dm * T2[2])];
+      shT = [T0, T1, T2];
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbSh); gl.viewport(0, 0, SHN, SHN);
       gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS);
       gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -1368,6 +1376,8 @@
       gl.uniform1f(pSh.u.uK, 0); gl.drawArrays(gl.TRIANGLES, 0, townN);
       gl.uniform1f(pSh.u.uK, TOWN_P); gl.drawArrays(gl.TRIANGLES, 0, townN);
       gl.disable(gl.POLYGON_OFFSET_FILL);
+      }
+      shM = shT.map(function (T) { return [T[0], T[1], T[2], T[3] + dm * T[2]]; });
     }
 
     /* 描画先（多重標本で描く→ふつうの画像に移す→ぼかしの小さい画像） */
@@ -1403,8 +1413,8 @@
       var r = cv.getBoundingClientRect();
       cssW = r.width; cssH = r.height;
       if (!cssW || !cssH) return;
-      small = cssW < 768;
-      var cap = (small ? 1.5e6 : 2.6e6) * (tier < 2 ? .8 : 1);
+      small = cssW < 768; lite = small || tier < 2;
+      var cap = (small ? 1.2e6 : 2.6e6) * (tier < 2 ? .8 : 1);
       dpr = Math.max(Math.min(1, win.devicePixelRatio || 1), Math.min(win.devicePixelRatio || 1, small ? 2 : 2, Math.sqrt(cap / (cssW * cssH))) * qual);
       var nw = Math.round(cssW * dpr), nh = Math.round(cssH * dpr), changed = nw !== W || nh !== H;
       W = nw; H = nh;
@@ -1421,7 +1431,8 @@
       f = zN * (H - hy0) / camH;
       xR = portrait ? 2.75 : 7.35;
       sigX = portrait ? -2.0 : -2.2;
-      if (geoPortrait !== portrait) { geoPortrait = portrait; buildRibs(); buildFast(); buildTown(); }
+      var gk = (portrait ? 'p' : 'l') + (lite ? 1 : 0);
+      if (geoPortrait !== gk) { geoPortrait = gk; buildRibs(); buildFast(); buildTown(); }
 
       var R = rnd(20120401), i;
       lights = [];
@@ -1442,7 +1453,7 @@
       if (u.uCam) gl.uniform4f(u.uCam, vx, hy, f, camH);
       if (u.uMot) gl.uniform4f(u.uMot, kc, dist, t % 4096, kc * FAR);
       if (u.uOpt) gl.uniform4f(u.uOpt, portrait ? 0 : 1, portrait ? 1 : 0, 74, tier / 2);
-      if (u.uS3) gl.uniform4f(u.uS3, 1 / (SHN || 1), 112, shM ? 1 : 0, 0);
+      if (u.uS3) gl.uniform4f(u.uS3, 1 / (SHN || 1), 112, shM ? 1 : 0, lite ? 1 : 0);
       if (shM) {
         if (u.uS0) gl.uniform4fv(u.uS0, shM[0]); if (u.uS1) gl.uniform4fv(u.uS1, shM[1]); if (u.uS2) gl.uniform4fv(u.uS2, shM[2]);
       }
@@ -1552,7 +1563,7 @@
         bindTex(0, tScene, q.uT); bindTex(1, chain[0].t, q.uD1); bindTex(2, chain[1].t, q.uD2);
         bindTex(3, chain[2].t, q.uB1); bindTex(4, chain[3].t, q.uB2); bindTex(5, chain[4].t, q.uB3); bindTex(6, chain[5].t, q.uB4);
         gl.uniform2f(q.uRes, W, H); gl.uniform1f(q.uTime, t);
-        if (q.uSun) gl.uniform4f(q.uSun, (vx + (.4706 / .8518 + kc * FAR) * f) / W, 1 - (hy - .2303 / .8518 * f) / H, tier >= 1 ? 1.1 : 0, 0);
+        if (q.uSun) gl.uniform4f(q.uSun, (vx + (.4706 / .8518 + kc * FAR) * f) / W, 1 - (hy - .2303 / .8518 * f) / H, lite ? 0 : 1.1, 0);
         if (intro < 1) {
           var cover = 1 - smooth(.5, 1, intro);
           var pa = easeOut(clamp(intro / .27, 0, 1)), pb = easeIO(clamp((intro - .22) / .4, 0, 1));
@@ -1594,7 +1605,7 @@
       hy = hy0 + (Math.sin(t * .83) * 1.1 + Math.sin(t * 2.07) * .35 + Math.sin(t * 9.7) * .22) * dpr * ramp;
     }
 
-    var slowRuns = 0, qN = 0, qSum = 0, qStage = 0, onFreeze = null;
+    var slowRuns = 0, qN = 0, qSum = 0, qStage = 0, onFreeze = null, fSlow = 0, fVery = 0;
     function frame(now) {
       raf = 0;
       if (!running || !visible || lost) return;
@@ -1613,15 +1624,20 @@
         }
       }
       /* コマ落ちが続くときは、段階的に軽くする：画素を減らす → 砕石の段数を減らす。それでも重ければ、これまでの映像に切り替える */
-      if (raw < .5 && ++fN > 20) {
-        fSum += raw;
-        if (fN === 80) {
-          var avg = fSum / 60;
-          if (avg > .024) {
+      if (raw < .5 && ++fN > 10) {
+        fSum += raw; if (raw > .028) fSlow++; if (raw > .045) fVery++;
+        if (fN === 50) {
+          /* 一時的な引っかかりで誤って下げないよう、40コマのうち6割以上が遅いときだけ「遅い」とみなす */
+          var avg = fSum / 40, slow = fSlow >= 24, very = fVery >= 24; fSlow = 0; fVery = 0;
+          if (slow) {
             slowRuns++;
-            if (qual > .62 && (win.devicePixelRatio || 1) > 1) { qual *= .8; resize(); }
-            else if (tier > 0) tier--;
-            else if (avg > .055 && slowRuns > 4 && onFail) { onFail('slow'); return; }
+            if (very && (qual > .62 || tier > 0)) { qual = Math.min(qual, .62); tier = 0; resize(); }      /* とても遅い：一気に最も軽い段階へ */
+            else if (qual > .62 && (win.devicePixelRatio || 1) > 1) { qual *= .8; resize(); }
+            else if (tier > 0) { tier--; resize(); }
+            else if (very && slowRuns > 2) {                                                                /* 最も軽くしても遅い：動きを止めて1枚の絵として見せる */
+              if (onFreeze) { try { step(dt); draw(); } catch (e) {} running = false; onFreeze(); return; }
+              if (onFail) { onFail('slow'); return; }
+            }
           }
           fN = 0; fSum = 0;
         }
@@ -1648,7 +1664,7 @@
       onFreeze: function (fn) { onFreeze = fn; },
       ready: function () { return compiled(); },
       warm: function () { resize(); },
-      state: function () { return { t: t, dist: dist, tier: tier, qual: qual, W: W, H: H }; }
+      state: function () { return { t: t, dist: dist, tier: tier, qual: qual, W: W, H: H, lite: lite, townN: townN }; }
     };
   }
 
