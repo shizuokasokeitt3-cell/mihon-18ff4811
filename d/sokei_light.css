@@ -1894,3 +1894,29 @@ picture{display:contents}
   .ch__ext:hover::after{transform:translate(2px,-2px)}
 }
 .ch__ext:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* ---- フッター：静総の欄の下に、事業サイト（湯ごころ ゆるり・時間どろぼう）の区画（2026-12-04）。
+   細い線で区切った2行。右端の斜めの矢印で「外のサイトへ出る」ことを示す ---- */
+.ft__shop{margin-top:26px}
+.ft__shoph{font-size:12.5px;letter-spacing:.2em;color:var(--fg3);line-height:1.4;padding-bottom:10px}
+.ft__shop a{
+  display:flex;align-items:center;gap:14px;min-height:48px;padding:0 4px 0 0;
+  border-top:1px solid var(--rule);color:var(--fg);text-decoration:none;transition:border-color .3s;
+}
+.ft__shop a:last-child{border-bottom:1px solid var(--rule)}
+.ft__shop b{font-family:var(--min);font-weight:500;font-size:15px;letter-spacing:.12em}
+.ft__shop span:not(.vh){font-size:12.5px;letter-spacing:.1em;color:var(--fg2)}
+.ft__shop a::after{
+  content:"";flex:none;margin-left:auto;width:10px;height:10px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath d='M1.5 9.5l8-8M3.5 1.5h6v6' fill='none' stroke='%23e8601c' stroke-width='1.2'/%3E%3C/svg%3E") center/100% no-repeat;
+  transition:transform .3s;
+}
+@media (hover:hover){
+  .ft__shop a:hover{border-top-color:var(--rule2)}
+  .ft__shop a:hover::after{transform:translate(2px,-2px)}
+}
+.ft__shop a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:767px){
+  .ft__shoph{font-size:13px}
+  .ft__shop span:not(.vh){font-size:13px}
+}
