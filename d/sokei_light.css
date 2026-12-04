@@ -1920,3 +1920,33 @@ picture{display:contents}
   .ft__shoph{font-size:13px}
   .ft__shop span:not(.vh){font-size:13px}
 }
+
+/* ---- 最初の画面：3枚目→1枚目のつなぎ目を無くす（2026-12-04）。
+   3枚目と1枚目は同じ3名の絵。これまでは大きさ約8％・位置約100pxの差があるまま拭き取りで入れ替えていたため、
+   拭き取りの線を境に絵がずれて見えていた。横長の画面では、3枚目を「1枚目の始まりと同じ位置・大きさ」で終わらせ、
+   拭き取りをやめてその瞬間に重ねる（同じ絵なので切り替わりは見えない）。
+   3枚目は止まるように減速し、1枚目は止まった所からゆっくり動き出す。
+   縦長の画面は1枚目と3枚目が別の人物の絵なので、これまでどおり拭き取りで入れ替える ---- */
+@media (min-aspect-ratio:1001/1000) and (prefers-reduced-motion:no-preference){
+  .hero__cut--c{--s1:1;--x1:0%;--y1:8.5%}
+  .hero__cut--c img{animation-name:cut-mv-c}
+  .hero__cut--a{animation-name:cut-a}
+  .hero__cut--a img{animation-name:cut-mv-a}
+}
+@media (min-aspect-ratio:1001/1000) and (max-width:767px) and (max-height:700px) and (prefers-reduced-motion:no-preference){
+  .hero__cut--c{--y1:-7%}
+}
+@keyframes cut-a{
+  0%,5.2%{opacity:1;z-index:2;clip-path:inset(0 0 0 0)}
+  5.3%{opacity:1;z-index:1;clip-path:inset(0 0 0 0)}
+  37.78%{opacity:1;z-index:1;clip-path:inset(0 0 0 0)}
+  37.8%,100%{opacity:0;z-index:1;clip-path:inset(0 0 0 0)}
+}
+@keyframes cut-mv-a{
+  0%{transform:translate3d(calc(var(--bx,0px) + var(--x0,0%)),var(--y0,0),0) scale(var(--s0,1));animation-timing-function:cubic-bezier(.5,0,.75,.75)}
+  37.8%,100%{transform:translate3d(calc(var(--bx,0px) + var(--x1,0%)),var(--y1,0),0) scale(var(--s1,1.1))}
+}
+@keyframes cut-mv-c{
+  0%{transform:translate3d(calc(var(--bx,0px) + var(--x0,0%)),var(--y0,0),0) scale(var(--s0,1));animation-timing-function:cubic-bezier(.25,.25,.5,1)}
+  33.333%,100%{transform:translate3d(calc(var(--bx,0px) + var(--x1,0%)),var(--y1,0),0) scale(var(--s1,1.1))}
+}
