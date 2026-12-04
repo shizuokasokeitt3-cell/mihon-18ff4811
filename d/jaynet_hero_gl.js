@@ -394,13 +394,13 @@
     'float vn3(vec3 p){ return .5*(vn2(p.xy+p.z*vec2(.71,.37))+vn2(p.zy*vec2(1.,.93)+p.x*vec2(.43,.67)+31.7)); }',   /* 葉のむら（立体の位置で決める） */
     'void main(){',
     '  vec3 N=normalize(vN); float m=vM.z, sd=vM.w, nl=length(vN);',
-    '  if(m>10.5) discard;',                                              /* 影を落とすだけの形（架線柱など）は描かない */
+    '  if(m>10.5 && m<11.5) discard;',                                              /* 影を落とすだけの形（架線柱など）は描かない */
     '  vec3 Ng=N, V=normalize(vec3(-vP.x,uCam.w-vP.y,-vP.z));',
     '  float fw0=max(fwidth(vM.x),fwidth(vM.y));',
     '  float k13=smoothstep(.06,.015,fw0)*(1.-uS3.w), k9=smoothstep(.03,.008,fw0)*(1.-uS3.w);',   /* 細かいざらつきは近くだけ。軽い段階では省く */
     '  float n1=vn2(vM.xy*1.3+sd*37.)*.5+vn2(vM.xy*4.1+sd*11.)*.3+(k13>0. ? mix(.5,vn2(vM.xy*13.),k13) : .5)*.2; n1=clamp((n1-.5)*1.9+.5,0.,1.);',   /* 大きなむら＋細かいざらつき */
     '  float n2=k9>0. ? mix(.5,vn2(vM.xy*9.+sd*5.)*.6+vn2(vM.xy*31.)*.4,k9) : .5; n2=clamp((n2-.5)*1.8+.5,0.,1.);',
-    '  vec3 alb; float spec=0.; float wrap=0.; vec3 emi=vec3(0.); float leaf=0.;',
+    '  vec3 alb; float spec=0.; float wrap=0.; vec3 emi=vec3(0.); float leaf=0.; float cao=1., ck=-1.;',
     '  if(m<.5 || (m>4.5 && m<5.5)){',
     '    float st=fract(sd*5.37);',
     '    alb=wallCol(fract(sd*7.31))*(.9+.16*n1);',
@@ -493,6 +493,10 @@
     '    alb=mix(wallCol(fract(sd*7.31))*1.08,vec3(.72,.73,.74),step(.5,fract(sd*3.9)))*(.9+.14*n1);',
     '    alb*=.9+.1*step(.035,fract(vM.x/1.2));',
     '    alb=mix(alb,vec3(.40,.41,.43),smoothstep(.98,1.02,mod(vM.y-.05,2.9)));',
+    '  } else if(m>11.5){',                                               /* 車（Blender で作った形）：vM.x 陰り、vM.y 質感 */
+    '    alb=pal(floor(sd*16.)); cao=vM.x; ck=floor(vM.y+.5);',
+    '    if(ck>.5&&ck<1.5) alb=vec3(.022,.028,.034); if(ck>3.5&&ck<4.5) alb*=1.25;',
+    '    spec=ck<.5?.55:(ck<1.5?.9:(ck<2.5?1.2:(ck<3.5?0.:(ck<4.5?.8:.5))));',
     '  } else {',                                                         /* 看板：地の色と、文字に見える四角の並び */
     '    float si=floor(fract(sd*9.7)*6.);',
     '    vec3 bs=vec3(.10,.22,.42); bs=mix(bs,vec3(.80,.80,.77),step(.5,si)); bs=mix(bs,vec3(.55,.10,.08),step(1.5,si));',
@@ -507,13 +511,25 @@
     '  }',
     '  float shd=shadowAt(vP,Ng);',
     '  float ndl=max((dot(N,LDIR)+wrap)/(1.+wrap),0.)*shd;',
-    '  float ao=mix(.62,1.,smoothstep(0.,2.2,vP.y));',
+    '  float ao=mix(.62,1.,smoothstep(0.,2.2,vP.y)); if(ck>-.5) ao=mix(.80,1.,smoothstep(0.,1.6,vP.y))*cao;',
     '  vec3 amb=mix(vec3(.38,.36,.34),vec3(.66,.71,.80),.5+.5*N.y)*ao*mix(.86,1.,shd);',
     '  amb+=vec3(.105,.088,.062)*(1.-max(N.y,0.))*smoothstep(7.,0.,vP.y)*(.4+.6*shd);',   /* 地面からの照り返し */
     '  vec3 c=alb*(amb+vec3(1.30,1.04,.74)*1.75*ndl);',
     '  float glint=spec*pow(max(dot(reflect(-V,Ng),LDIR),0.),40.)*shd*(1.-fogAmt(vP.z*1.12));',   /* 朝日のきらめき */
     '  c+=glint*vec3(1.5,1.3,1.)*1.4;',
-    '  if(spec>0.){ vec3 R=reflect(-V,N); c+=spec*.5*skyCol(vec2(R.x/max(R.z,.08)-uMot.w,max(R.y,0.)/max(R.z,.08)))*pow(1.-max(dot(N,V),0.),2.); }',
+    '  if(ck>-.5){',
+    '    vec3 R=reflect(-V,N); float ndv=max(dot(N,V),0.), fr=pow(1.-ndv,5.);',
+    '    vec3 sk=R.z>.05 ? skyCol(vec2(R.x/R.z-uMot.w,max(R.y,0.)/R.z)) : skyCol(vec2(4.,max(R.y,0.)/max(length(R.xz),.05)));',
+    '    vec3 gd=vec3(.30,.29,.27)*(.55+.45*shd);',
+    '    vec3 env=mix(gd,sk,smoothstep(-.10,.04,R.y));',
+    '    float band=smoothstep(.34,.02,abs(R.y-.06));',
+    '    env=mix(env,vec3(.40,.39,.37)*(.75+.5*vn2(vec2(atan(R.x,R.z)*5.,R.y*9.)+vP.xz*.3)),band*.72);',
+    '    if(ck>.5&&ck<1.5) fr=min(fr,.5);',
+    '    float f0=ck<.5?.045:(ck<1.5?.07:(ck<2.5?.72:(ck<3.5?0.:(ck<4.5?.06:.04)))), F=f0+(1.-f0)*fr; if(ck>2.5&&ck<3.5) F=.02*fr;',
+    '    float occ=mix(.25,1.,cao*cao);',
+    '    if(ck>1.5&&ck<2.5) c=c*.18+env*F*occ*vec3(.96,.97,1.); else c=c*(1.-F*.6)+env*F*occ;',
+    '    if(ck>3.5&&ck<4.5) c+=alb*.10;',
+    '  } else if(spec>0.){ vec3 R=reflect(-V,N); c+=spec*.5*skyCol(vec2(R.x/max(R.z,.08)-uMot.w,max(R.y,0.)/max(R.z,.08)))*pow(1.-max(dot(N,V),0.),2.); }',
     '  c+=leaf*alb*vec3(1.25,1.1,.5)*.55*pow(max(dot(-V,LDIR),0.),3.)*(.35+.65*shd);',   /* 葉を透ける朝の光 */
     '  c+=emi;',
     '  float ax=(gl_FragCoord.x-uCam.x)/uCam.z-uMot.w;',
@@ -627,7 +643,7 @@
     var t = 14, dist = 31, since = 99, intro = 1, withIntro = false, INTRO = 1.5;
     (function () { var dm = /[?&]d=(\d+)/.exec(win.location.search); if (dm) dist = +dm[1]; })();   /* 確認用：?d=距離(m) で場面を指定 */
     var running = false, visible = true, raf = 0, last = 0, t0 = 0;
-    var qual = 1, fN = 0, fSum = 0, tier = 2, checked = false, geoPortrait = null;
+    var qual = 1, fN = 0, fSum = 0, tier = 2, checked = false, geoPortrait = null, carReq = 0;
 
     /* シェーダーの準備：ここでは頼むだけにして、結果は後でまとめて確かめる（最初の表示を待たせないため） */
     var progs = [], parExt = null, finalized = false;
@@ -1030,7 +1046,28 @@
       function bush(x, z, r, sd) { blob(x, r * .55, z, r, sd, R(), .7, lite ? 4 : 5, lite ? 7 : 9); }
       /* 車：側面の輪郭（後ろ→前、長さと高さ）を幅の方向に押し出す。前は +z。kind 0 ハッチバック 1 軽の箱形 2 セダン */
       var CARC = [15, 11, 5, 13, 2, 12, 11, 15];
+      /* Blender で作った車の形（jaynet_car_mesh.js）。読み込めていて、軽い段階でないときだけ使う。役割番号 → 色 */
+      /* 役割番号 → [色番号, 質感]。質感：0 塗装 1 ガラス 2 金属の鏡面 3 つや消し 4 灯のレンズ 5 つやのある樹脂 */
+      var CMC = [], CROLE = [[0, 0], [9, 1], [5, 3], [11, 0], [15, 4], [2, 4], [15, 5], [7, 4], [11, 2], [5, 3], [5, 1]];
+      function carMesh(kind, col) {
+        var m = CMC[kind], i, t, k, q = [];
+        if (!m) {
+          var s = atob(win.JaynetCarMesh[kind]), n = s.length, b = new Uint8Array(n); for (i = 0; i < n; i++) b[i] = s.charCodeAt(i);
+          var dv = new DataView(b.buffer), nv0 = dv.getUint32(0, true), o = 8 + nv0 * 11; o += o % 2;
+          m = CMC[kind] = { d: dv, nv: nv0, ni: dv.getUint32(4, true), o: o };
+        }
+        var d = m.d, nv = m.nv;
+        for (t = 0; t < m.ni; t += 3) {
+          for (k = 0; k < 3; k++) {
+            var vi = d.getUint16(m.o + (t + k) * 2, true), po = 8 + vi * 6, no = 8 + nv * 6 + vi * 3;
+            q[k] = [[d.getInt16(po, true) / 4096, d.getInt16(po + 2, true) / 4096, d.getInt16(po + 4, true) / 4096], [d.getInt8(no) / 127, d.getInt8(no + 1) / 127, d.getInt8(no + 2) / 127], d.getUint8(8 + nv * 9 + vi), d.getUint8(8 + nv * 10 + vi) / 255];
+          }
+          var r = CROLE[q[0][2]], ty = r[1];
+          tri3(q[0][0], q[1][0], q[2][0], q[0][1], q[1][1], q[2][1], [q[0][3], ty], [q[1][3], ty], [q[2][3], ty], 12, PAL(q[0][2] ? r[0] : col));
+        }
+      }
       function car(kind, col) {
+        if (!lite && win.JaynetCarMesh) { carMesh(kind, col); return; }
         var C = kind === 0 ? { L: 4.2, W: 1.7, H: 1.48, belt: .92, nose: .7, tail: .9, r0: .1, r1: .55, f0: 2.3, f1: 3.1, b: 1.45, wr: .8, wf: 3.38, tw: .22 }
           : kind === 1 ? { L: 3.4, W: 1.47, H: 1.76, belt: .98, nose: .8, tail: .98, r0: .05, r1: .2, f0: 2.55, f1: 3.02, b: 1.42, wr: .62, wf: 2.78, tw: .1 }
             : { L: 4.55, W: 1.72, H: 1.42, belt: .9, nose: .7, tail: .88, r0: .75, r1: 1.35, f0: 2.75, f1: 3.45, b: 2.05, wr: .85, wf: 3.7, tw: .22 };
@@ -1610,7 +1647,12 @@
       f = zN * (H - hy0) / camH;
       xR = portrait ? 2.75 : 7.35;
       sigX = portrait ? -2.0 : -2.2;
-      var gk = (portrait ? 'p' : 'l') + (lite ? 1 : 0);
+      /* 車の形（jaynet_car_mesh.js）は軽い段階でないときだけ後から読み込み、届いたら町並みを作り直す。届くまで・読めないときは今までの車 */
+      if (!lite && !win.JaynetCarMesh && !carReq && SELF) {
+        carReq = 1; var sc = doc.createElement('script'); sc.src = SELF.replace(/[^\/]*$/, 'jaynet_car_mesh.js');
+        sc.onload = function () { if (win.JaynetCarMesh && !lost) { try { resize(); } catch (e) {} } }; doc.head.appendChild(sc);
+      }
+      var gk = (portrait ? 'p' : 'l') + (lite ? 1 : 0) + (win.JaynetCarMesh ? 'm' : '');
       if (geoPortrait !== gk) { geoPortrait = gk; buildRibs(); buildFast(); buildTown(); }
 
       var R = rnd(20120401), i;
