@@ -416,7 +416,7 @@
     '      float win=smoothstep(.2-e,.2+e,fc.x)*smoothstep(.8+e,.8-e,fc.x)*smoothstep(.3-e,.3+e,fc.y)*smoothstep(.78+e,.78-e,fc.y);',
     '      float hw=hash1(ic.x*13.7+ic.y*57.3+sd*91.);',
     '      float near=smoothstep(.10,.03,fw);',                            /* 近くの建物だけ細部を描く */
-    '      vec3 glass=mix(vec3(.07,.09,.12),vec3(.42,.50,.58),.25+.5*hw*hw);',
+    '      vec3 glass=mix(vec3(.05,.065,.085),vec3(.42,.50,.58),.05+.3*hw*hw);',
     /* 窓の奥に部屋があるように見せる：視線を部屋の箱（幅2.7m・高さ2.9m・奥行き3.2m）に当てる */
     '      vec3 dv=-V; float dt=abs(N.x)>.5 ? dv.z : dv.x, dn=max(-dot(dv,N),.03);',
     '      vec2 rp=fc*vec2(2.7,2.9);',
@@ -482,7 +482,7 @@
     '    alb*=.93+.14*n2;',
     '  }',
     '  else if(m<4.5){ alb=vec3(.20,.18,.16)*(.8+.3*n1); alb*=.72+.56*texture(uNoise,vec2(vM.x*1.7+sd,vM.y*.12)).r; }',   /* 幹の縦の筋 */
-    '  else if(m<6.5){ float pi=floor(sd*16.); alb=pal(pi)*(.9+.14*n1); spec=step(8.5,pi)*step(pi,9.5)*.8+step(.5,fract(sd*16.))*.3; }',
+    '  else if(m<6.5){ float pi=floor(sd*16.); alb=pal(pi)*(.9+.14*n1); spec=step(8.5,pi)*step(pi,9.5)*.8+step(.5,fract(sd*16.))*.42; }',
     '  else if(m<7.5){ alb=mix(vec3(.05,.05,.055),vec3(.86,.64,.07),step(.5,fract((vM.x+vM.y)/.5)))*(.9+.14*n1); }',   /* 黄と黒のしま */
     '  else if(m<8.5){',                                                  /* ホームの床：白線と黄色い点字ブロック */
     '    alb=vec3(.50,.49,.47)*(.86+.2*n1); alb*=.92+.08*step(.03,fract(vM.y/2.));',
@@ -781,14 +781,26 @@
     /* 町並み：1周 TOWN_P メートルぶんの建物・木・柵・電柱・踏切・ホームを1つの形にまとめ、2回描いて途切れなく流す。
        TOWN_P は架線柱の間隔(GS)の倍数にして、踏切やホームが柱と重ならないようにしている */
     var TOWN_P = 252, CZ = 106, PZ0 = 150, PZ1 = 222, vaoTown = gl.createVertexArray(), townBuf = gl.createBuffer(), townN = 0;
+    /* 町並みは奥行き TCH メートルごとの区間に並べ替えてあり、見える区間だけを描く。townOff：本体、detOff：近くだけ描く細部 */
+    var TCH = 12, TNC = TOWN_P / TCH, townOff = null, detOff = null;
+    function townDraw(setK, off, z0, z1, M) {
+      var dm = dist % TOWN_P, k, c0, c1;
+      for (k = 0; k < 2; k++) {
+        c0 = Math.max(0, Math.floor((z0 - M + dm - TOWN_P * k) / TCH)); c1 = Math.min(TNC - 1, Math.floor((z1 + M + dm - TOWN_P * k) / TCH));
+        if (c0 > c1 || off[c1 + 1] === off[c0]) continue;
+        setK(k * TOWN_P); gl.drawArrays(gl.TRIANGLES, off[c0], off[c1 + 1] - off[c0]);
+      }
+    }
     function buildTown() {
-      var v = [], R = rnd(77410318), R2 = rnd(51920467), base = portrait ? 0 : TXc, xf = null;   /* R2：木と小物の乱数（建物の並びを変えないため別にする） */
+      var v = [], vd = [], R = rnd(77410318), R2 = rnd(51920467), R3 = rnd(30418877), base = portrait ? 0 : TXc, xf = null;   /* R2：木と小物の乱数（建物の並びを変えないため別にする） */
       function PAL(i, g) { return (i + (g ? .75 : .25)) / 16; }   /* 単色の部材の色番号 → 材質6の種（g：つやあり） */
       function mm(a, b) { return a < b ? [a, b] : [b, a]; }
       /* at()：その場の座標で組んだ形を、回して置く */
-      function xp(p) { return xf ? [xf.x + p[0] * xf.c + p[2] * xf.s, xf.y + p[1], xf.z - p[0] * xf.s + p[2] * xf.c] : p; }
+      function xp(p) { return xf ? [xf.x + (p[0] * xf.c + p[2] * xf.s) * xf.k, xf.y + p[1] * xf.k, xf.z + (-p[0] * xf.s + p[2] * xf.c) * xf.k] : p; }
       function xn(n) { return xf ? [n[0] * xf.c + n[2] * xf.s, n[1], -n[0] * xf.s + n[2] * xf.c] : n; }
-      function at(x, y, z, ang, fn) { var o = xf; xf = { x: x, y: y, z: z, c: Math.cos(ang), s: Math.sin(ang) }; fn(); xf = o; }
+      function at(x, y, z, ang, fn, k) { var o = xf; xf = { x: x, y: y, z: z, c: Math.cos(ang), s: Math.sin(ang), k: k || 1 }; fn(); xf = o; }
+      /* det()：近くでしか見えない細部。別の入れ物に入れ、近い区間だけ描く。軽い段階では作らない。中では乱数 R3 だけを使う */
+      function det(fn) { if (lite) return; var o = v; v = vd; fn(); v = o; }
       function tri3(a, b, c, na, nb, nc, ua, ub, uc, mat, sd) {
         a = xp(a); b = xp(b); c = xp(c); na = xn(na); nb = xn(nb); nc = xn(nc);
         v.push(a[0], a[1], a[2], na[0], na[1], na[2], ua[0], ua[1], mat, sd, b[0], b[1], b[2], nb[0], nb[1], nb[2], ub[0], ub[1], mat, sd, c[0], c[1], c[2], nc[0], nc[1], nc[2], uc[0], uc[1], mat, sd);
@@ -834,6 +846,46 @@
         quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], [z0, y0], [z1, y0], [z1, y1], [z0, y1], mat, sd);
         quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], [x0, z0], [x1, z0], [x1, z1], [x0, z1], matTop, sd);
       }
+      function bx(x0, x1, y0, y1, z0, z1, mat, sd) {            /* 底のある箱 */
+        box(x0, x1, y0, y1, z0, z1, mat, mat, sd);
+        quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [x0, z0], [x1, z0], [x1, z1], [x0, z1], mat, sd);
+      }
+      /* 壁の面から外へ出る箱。F：{ax:'x'|'z', p:面の位置, d:外向き(±1)}。u は面に沿う向き、d0〜d1 は面からの出 */
+      function fb(F, u0, u1, y0, y1, d0, d1, mat, sd) {
+        var D = mm(F.p + F.d * d0, F.p + F.d * d1);
+        if (F.ax === 'x') bx(D[0], D[1], y0, y1, u0, u1, mat, sd); else bx(u0, u1, y0, y1, D[0], D[1], mat, sd);
+      }
+      /* 建物の箱：窓の升目（幅2.7m）が壁の幅にちょうど収まるよう、模様の座標を伸び縮みさせる。戻り値は升目の数 [奥行き方向, 幅方向] */
+      function bld(x0, x1, y1, z0, z1, mat, matTop, sd) {
+        var nz = Math.max(1, Math.round((z1 - z0) / 2.7)), nx = Math.max(1, Math.round((x1 - x0) / 2.7)), uz = nz * 2.7, ux = nx * 2.7;
+        quad([x0, 0, z0], [x1, 0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], [0, 0], [ux, 0], [ux, y1], [0, y1], mat, sd);
+        quad([x0, 0, z1], [x1, 0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], [0, 0], [ux, 0], [ux, y1], [0, y1], mat, sd);
+        quad([x0, 0, z0], [x0, 0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], [0, 0], [uz, 0], [uz, y1], [0, y1], mat, sd);
+        quad([x1, 0, z0], [x1, 0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], [0, 0], [uz, 0], [uz, y1], [0, y1], mat, sd);
+        quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], [x0, z0], [x1, z0], [x1, z1], [x0, z1], matTop, sd);
+        return [nz, nx];
+      }
+      /* 輪（点の列）を順につないだなめらかな面（車体・人の体）。rings[i][j]=[x,y,z]。pick(i,j) が [材質,種] を返した升だけ描く。
+         法線は隣の点から求め、輪の中心から外を向かせる */
+      function skin(rings, pick) {
+        var n = rings.length, m = rings[0].length, N = [], i, j;
+        for (i = 0; i < n; i++) {
+          var cx = 0, cy = 0, cz = 0; N.push([]);
+          for (j = 0; j < m; j++) { cx += rings[i][j][0] / m; cy += rings[i][j][1] / m; cz += rings[i][j][2] / m; }
+          for (j = 0; j < m; j++) {
+            var a = rings[Math.max(i - 1, 0)][j], b = rings[Math.min(i + 1, n - 1)][j], c = rings[i][(j + m - 1) % m], d = rings[i][(j + 1) % m], p = rings[i][j];
+            var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+            var nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0], l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            if (nx * (p[0] - cx) + ny * (p[1] - cy) + nz * (p[2] - cz) < 0) l = -l;
+            N[i].push([nx / l, ny / l, nz / l]);
+          }
+        }
+        for (i = 0; i < n - 1; i++) for (j = 0; j < m; j++) {
+          var j1 = (j + 1) % m, q = pick ? pick(i, j) : null; if (!q) continue;
+          tri3(rings[i][j], rings[i + 1][j], rings[i + 1][j1], N[i][j], N[i + 1][j], N[i + 1][j1], [j * .1, i * .1], [j * .1, i * .1 + .1], [j * .1 + .1, i * .1 + .1], q[0], q[1]);
+          tri3(rings[i][j], rings[i + 1][j1], rings[i][j1], N[i][j], N[i + 1][j1], N[i][j1], [j * .1, i * .1], [j * .1 + .1, i * .1 + .1], [j * .1 + .1, i * .1], q[0], q[1]);
+        }
+      }
       /* 模様の座標を、その面の左下からの長さにした箱（看板用） */
       function boxL(x0, x1, y0, y1, z0, z1, mat, sd) {
         var w = x1 - x0, h = y1 - y0, d = z1 - z0;
@@ -869,6 +921,34 @@
           quad([x0 - o, ye2, z1 + o], [x1 + o, ye2, z1 + o], [x1 + o, yr, zm], [x0 - o, yr, zm], [0, dz / l, dy2 / l], [0, x0], [0, x1], [l, x1], [l, x0], 1, sd);
           tri([x0, y1, z0], [x0, y1, z1], [x0, yr, zm], [-1, 0, 0], [z0, y1], [z1, y1], [zm, yr], 5, sd);
           tri([x1, y1, z0], [x1, y1, z1], [x1, yr, zm], [1, 0, 0], [z0, y1], [z1, y1], [zm, yr], 5, sd);
+        }
+        det(function () {                                  /* 軒の雨どいと、棟のかわら */
+          if (alongZ) {
+            bx(x0 - o - .1, x0 - o + .02, ye - .1, ye - .005, z0 - o, z1 + o, 6, PAL(8)); bx(x1 + o - .02, x1 + o + .1, ye - .1, ye - .005, z0 - o, z1 + o, 6, PAL(8));
+            bx(xm - .1, xm + .1, yr - .02, yr + .07, z0 - o - .02, z1 + o + .02, 6, PAL(5));
+          } else {
+            bx(x0 - o, x1 + o, ye2 - .1, ye2 - .005, z0 - o - .1, z0 - o + .02, 6, PAL(8)); bx(x0 - o, x1 + o, ye2 - .1, ye2 - .005, z1 + o - .02, z1 + o + .1, 6, PAL(8));
+            bx(x0 - o - .02, x1 + o + .02, yr - .02, yr + .07, zm - .1, zm + .1, 6, PAL(5));
+          }
+        });
+      }
+      /* 窓まわりの立体：枠・中桟・窓台。壁の模様の升目（n 個×fl 階）に合わせる。s0〜s1 は1階で戸がある範囲（そこは作らない） */
+      function winGeo(F, a0, a1, n, fl, sd, s0, s1, house) {
+        var cw = (a1 - a0) / n, i, k, fc = [PAL(8), PAL(15), PAL(5), PAL(11, 1)][Math.floor(hashf(sd * 91.7) * 4)];
+        for (k = 0; k < fl; k++) for (i = 0; i < n; i++) {
+          var u0 = a0 + (i + .2) * cw, u1 = a0 + (i + .8) * cw, y0 = k * 2.9 + .87, y1 = k * 2.9 + 2.262, um = (u0 + u1) / 2, r = R3();
+          if (k === 0 && u1 > s0 && u0 < s1) continue;
+          fb(F, u0 - .06, u1 + .06, y1 - .01, y1 + .07, 0, .07, 6, fc);
+          fb(F, u0 - .09, u1 + .09, y0 - .07, y0, 0, .11, 6, fc);
+          fb(F, u0 - .06, u0 + .03, y0, y1 - .01, 0, .05, 6, fc); fb(F, u1 - .03, u1 + .06, y0, y1 - .01, 0, .05, 6, fc);
+          fb(F, um - .025, um + .025, y0, y1 - .01, 0, .035, 6, fc);
+          if (!house) continue;
+          if (r < .28) fb(F, u1 + .09, u1 + .09 + cw * .22, y0 - .03, y1 + .05, 0, .1, 6, PAL(12));     /* 雨戸をしまう箱 */
+          else if (r < .42 && k > 0) {                                                           /* 窓の手すり */
+            fb(F, u0 - .05, u1 + .05, y0 + .52, y0 + .56, .12, .16, 6, PAL(11, 1)); fb(F, u0 - .05, u1 + .05, y0 + .06, y0 + .1, .12, .16, 6, PAL(11, 1));
+            for (var g = u0 - .05; g < u1 + .06; g += (u1 - u0 + .1) / 6) fb(F, g - .012, g + .012, y0 + .06, y0 + .56, .13, .15, 6, PAL(11, 1));
+            fb(F, u0 - .05, u0 - .02, y0 + .52, y0 + .56, 0, .16, 6, PAL(11, 1)); fb(F, u1 + .02, u1 + .05, y0 + .52, y0 + .56, 0, .16, 6, PAL(11, 1));
+          }
         }
       }
       function hashf(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -951,38 +1031,54 @@
       /* 車：側面の輪郭（後ろ→前、長さと高さ）を幅の方向に押し出す。前は +z。kind 0 ハッチバック 1 軽の箱形 2 セダン */
       var CARC = [15, 11, 5, 13, 2, 12, 11, 15];
       function car(kind, col) {
-        var pr = kind === 0 ? [[0, .30], [0, .95], [.25, 1.45], [2.3, 1.48], [3.05, .98], [4.05, .85], [4.2, .6], [4.2, .30]]
-          : kind === 1 ? [[0, .30], [0, 1.72], [2.75, 1.78], [3.25, 1.08], [3.4, .62], [3.4, .30]]
-            : [[0, .30], [0, .88], [.7, .95], [1.25, 1.40], [2.75, 1.42], [3.4, .95], [4.4, .84], [4.55, .6], [4.55, .30]];
-        var wn = kind === 0 ? [[.5, 1.0], [.62, 1.37], [2.2, 1.40], [2.82, 1.02]] : kind === 1 ? [[.3, 1.05], [.3, 1.6], [2.62, 1.66], [3.02, 1.1]] : [[.95, .98], [1.38, 1.33], [2.68, 1.35], [3.22, .98]];
-        var ge = kind === 0 ? [1, 3] : kind === 1 ? [2] : [2, 4];
-        var L = pr[pr.length - 1][0], W = kind === 1 ? 1.46 : 1.7, hw = W / 2, i, P = PAL(col, 1), G = PAL(9), K = PAL(5), cp = [L * .5, .5];
-        function pt(q, x) { return [x, q[1], q[0] - L / 2]; }
-        for (i = 0; i < pr.length - 1; i++) {
-          var a = pr[i], b = pr[i + 1], dz = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dz * dz + dy * dy), n = [0, dz / l, -dy / l];
-          quad(pt(a, -hw), pt(a, hw), pt(b, hw), pt(b, -hw), n, [0, 0], [W, 0], [W, l], [0, l], 6, P);
-          tri(pt(cp, -hw), pt(a, -hw), pt(b, -hw), [-1, 0, 0], cp, a, b, 6, P); tri(pt(cp, hw), pt(a, hw), pt(b, hw), [1, 0, 0], cp, a, b, 6, P);
-          if (ge.indexOf(i) >= 0) {                        /* 前と後ろのガラス */
-            var g0 = [a[0] + dz * .12 - dy / l * .012, a[1] + dy * .12 + dz / l * .012], g1 = [a[0] + dz * .9 - dy / l * .012, a[1] + dy * .9 + dz / l * .012];
-            quad(pt(g0, -hw + .12), pt(g0, hw - .12), pt(g1, hw - .12), pt(g1, -hw + .12), n, [0, 0], [W, 0], [W, l], [0, l], 6, G);
-          }
+        var C = kind === 0 ? { L: 4.2, W: 1.7, H: 1.48, belt: .92, nose: .7, tail: .9, r0: .1, r1: .55, f0: 2.3, f1: 3.1, b: 1.45, wr: .8, wf: 3.38, tw: .22 }
+          : kind === 1 ? { L: 3.4, W: 1.47, H: 1.76, belt: .98, nose: .8, tail: .98, r0: .05, r1: .2, f0: 2.55, f1: 3.02, b: 1.42, wr: .62, wf: 2.78, tw: .1 }
+            : { L: 4.55, W: 1.72, H: 1.42, belt: .9, nose: .7, tail: .88, r0: .75, r1: 1.35, f0: 2.75, f1: 3.45, b: 2.05, wr: .85, wf: 3.7, tw: .22 };
+        var L = C.L, hw = C.W / 2, P = PAL(col, 1), G = PAL(9), K = PAL(5), i, j, NS = lite ? 9 : 16, MB = lite ? 12 : 16, rings = [];
+        function sup(a, e) { var c = Math.cos(a), q = Math.sin(a); return [(c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e), (q < 0 ? -1 : 1) * Math.pow(Math.abs(q), e)]; }
+        function topY(z) { return z < C.r0 ? C.tail + (C.belt - C.tail) * z / C.r0 : z < C.f1 ? C.belt : C.belt - .03 + (C.nose - C.belt + .03) * Math.pow((z - C.f1) / (L - C.f1), 1.6); }
+        /* 車体の下半分：前後の端を絞って丸める */
+        for (i = 0; i <= NS; i++) {
+          var z = L * (.5 - .5 * Math.cos(Math.PI * i / NS)), e = Math.min(z, L - z), sc = .8 + .2 * sst(0, .32, e), yt = topY(z) * (.9 + .1 * sst(0, .25, e)), yb = .2 + .1 * (1 - sst(0, .3, e)), rg = [];
+          for (j = 0; j < MB; j++) { var q = sup(2 * Math.PI * j / MB, .3); rg.push([hw * sc * q[0] * (1 - .05 * Math.max(q[1], 0)), (yt + yb) / 2 + (yt - yb) / 2 * q[1], z - L / 2]); }
+          rings.push(rg);
         }
-        tri(pt(cp, -hw), pt(pr[0], -hw), pt(pr[pr.length - 1], -hw), [-1, 0, 0], cp, cp, cp, 6, P); tri(pt(cp, hw), pt(pr[0], hw), pt(pr[pr.length - 1], hw), [1, 0, 0], cp, cp, cp, 6, P);
-        if (kind === 1) quad([-hw + .14, 1.08, -L / 2 - .012], [hw - .14, 1.08, -L / 2 - .012], [hw - .14, 1.6, -L / 2 - .012], [-hw + .14, 1.6, -L / 2 - .012], [0, 0, -1], [0, 0], [1, 0], [1, 1], [0, 1], 6, G);
-        [-1, 1].forEach(function (sx) {
-          var x = sx * (hw + .012), zm = (wn[1][0] + wn[2][0]) / 2 + .1;
-          quad(pt(wn[0], x), pt(wn[1], x), pt(wn[2], x), pt(wn[3], x), [sx, 0, 0], wn[0], wn[1], wn[2], wn[3], 6, G);        /* 横の窓 */
-          quad(pt([zm - .04, wn[0][1]], x + sx * .004), pt([zm - .04, wn[1][1] + .03], x + sx * .004), pt([zm + .04, wn[1][1] + .03], x + sx * .004), pt([zm + .04, wn[0][1]], x + sx * .004), [sx, 0, 0], [0, 0], [0, 0], [0, 0], [0, 0], 6, P);   /* 窓の間の柱 */
-          [.78, L - .85].forEach(function (zw) {                                                                            /* 車輪 */
-            cyl([sx * (hw - .2), .31, zw - L / 2], [sx * (hw + .02), .31, zw - L / 2], .31, .31, 6, K, 12, 1);
-            cyl([sx * (hw + .02), .31, zw - L / 2], [sx * (hw + .035), .31, zw - L / 2], .17, .16, 6, PAL(11), 10, 1);
-          });
-          var xa = Math.min(sx * (hw - .44), sx * (hw - .08)), xb = Math.max(sx * (hw - .44), sx * (hw - .08)), yf = kind === 1 ? .78 : .66;
-          box(xa, xb, yf, yf + .13, L / 2 - .03, L / 2 + .012, 6, 6, PAL(15, 1));                                             /* 前の灯 */
-          box(xa, xb, kind === 1 ? .84 : .74, kind === 1 ? 1.02 : .88, -L / 2 - .012, -L / 2 + .03, 6, 6, PAL(2, 1));           /* 後ろの灯 */
+        skin(rings, function () { return [6, P]; });
+        [0, NS].forEach(function (k) {                       /* 前と後ろの面 */
+          var rg = rings[k], cy = (rg[MB / 4][1] + rg[3 * MB / 4][1]) / 2, n = [0, 0, k ? 1 : -1];
+          for (j = 0; j < MB; j++) tri([0, cy, rg[0][2]], rg[j], rg[(j + 1) % MB], n, [0, 0], [0, 0], [0, 0], 6, P);
         });
-        box(-.17, .17, .42, .58, -L / 2 - .014, -L / 2 + .02, 6, 6, PAL(15)); box(-.17, .17, .38, .54, L / 2 - .02, L / 2 + .014, 6, 6, PAL(15));   /* 番号の板（無地） */
-        box(-hw + .06, hw - .06, .16, .31, -L / 2 + .12, L / 2 - .12, 6, 6, K);                                             /* 床下 */
+        /* 客室：上半分だけ使う。横は窓ガラス、角と屋根は塗装、前後はガラス */
+        function cab(z, hh) { var rg = []; for (j = 0; j < 16; j++) { var q = sup(2 * Math.PI * j / 16, .3), sy = Math.max(q[1], 0); rg.push([(hw - .04 - C.tw * sy * Math.min(1, hh / .3)) * q[0], C.belt - .015 + hh * (q[1] > 0 ? q[1] : q[1] * .1), z - L / 2]); } return rg; }
+        var rh = C.H - C.belt;
+        skin([cab(C.r0, .03), cab(C.r1, rh - .02), cab(C.b - .05, rh), cab(C.b + .05, rh), cab(C.f0, rh - .01), cab(C.f1, .03)], function (si, sj) {
+          if (sj > 7) return null;
+          var side = sj === 0 || sj === 7, top = sj === 3 || sj === 4;
+          if (si === 0 || si === 4) return [6, top || side ? G : P];
+          if (si === 2) return [6, P];
+          return [6, side ? G : P];
+        });
+        [-1, 1].forEach(function (sx) {
+          [C.wr, C.wf].forEach(function (zw) {
+            var zc = zw - L / 2, xa = sx * (hw + .004), k2;
+            for (k2 = 0; k2 < 10; k2++) {                     /* 車輪の上の暗いくぼみ */
+              var a0 = -.14 + k2 * .342, a1 = a0 + .342;
+              tri([xa, .31, zc], [xa, .31 + Math.sin(a0) * .39, zc + Math.cos(a0) * .39], [xa, .31 + Math.sin(a1) * .39, zc + Math.cos(a1) * .39], [sx, 0, 0], [0, 0], [0, 0], [0, 0], 6, K);
+            }
+            cyl([sx * (hw - .2), .31, zc], [sx * (hw + .02), .31, zc], .31, .31, 6, K, lite ? 10 : 16, 1);                  /* タイヤ */
+            cyl([sx * (hw + .02), .31, zc], [sx * (hw + .032), .31, zc], .2, .185, 6, PAL(11, 1), lite ? 8 : 12, 1);        /* ホイール */
+            if (!lite) cyl([sx * (hw + .032), .31, zc], [sx * (hw + .04), .31, zc], .055, .05, 6, K, 8, 1);
+          });
+          ell(sx * (hw * .8 - .26), topY(L) * .9 - .14, L / 2 - .035, .2, .075, .06, 6, PAL(15, 1), 4, 7);                    /* 前の灯 */
+          ell(sx * (hw * .8 - .24), C.tail * .9 - .15, -L / 2 + .035, .18, .08, .06, 6, PAL(2, 1), 4, 7);                    /* 後ろの灯 */
+          if (lite) return;
+          ell(sx * (hw + .07), C.belt + .07, C.f1 - L / 2 - .2, .06, .05, .09, 6, P, 4, 6);                                 /* 鏡 */
+          [C.b, C.f1 - .12].concat(kind === 1 ? [] : [C.r1 - .15]).forEach(function (zq) { bx(Math.min(sx * (hw - .02), sx * (hw + .003)), Math.max(sx * (hw - .02), sx * (hw + .003)), .34, C.belt - .04, zq - L / 2 - .006, zq - L / 2 + .006, 6, K); });   /* 戸の境 */
+          [C.b - .22, C.f1 - .34].forEach(function (zq) { bx(Math.min(sx * (hw - .02), sx * (hw + .012)), Math.max(sx * (hw - .02), sx * (hw + .012)), C.belt - .16, C.belt - .13, zq - L / 2 - .07, zq - L / 2 + .07, 6, PAL(11, 1)); });   /* 取っ手 */
+        });
+        bx(-.3, .3, .54, .64, L / 2 - .05, L / 2 + .012, 6, K);                                                            /* 前の空気取り入れ口 */
+        bx(-.17, .17, .36, .49, L / 2 - .02, L / 2 + .016, 6, PAL(15)); bx(-.17, .17, .5, .63, -L / 2 - .016, -L / 2 + .02, 6, PAL(15));   /* 番号の板（無地） */
+        bx(-hw + .1, hw - .1, .13, .24, -L / 2 + .3, L / 2 - .3, 6, K);                                                     /* 床下 */
       }
       /* 自転車（前は +z） */
       function bike(col) {
@@ -998,19 +1094,31 @@
         beam(0, -.52, .33, -.52, .68, .1, .02, 6, M); box(-.1, .1, .66, .68, -.78, -.42, 6, 6, M);                          /* 荷台 */
         beam(.09, -.3, .0, -.42, .3, .02, .02, 6, M);                                                                      /* スタンド */
       }
-      /* 人（前は +z）。上着・ズボン・髪の色番号 */
-      function person(top, bot, hair) {
-        var S = PAL(10), T = PAL(top), B = PAL(bot);
+      /* 人（前は +z）。上着・ズボン・髪の色番号。pose：0 立つ 1 手元を見る 2 歩く 3 かばんを持つ */
+      function person(top, bot, hair, pose) {
+        var S = PAL(10), T = PAL(top), B = PAL(bot), K = PAL(5), M = lite ? 6 : 9, walk = pose === 2 ? 1 : 0;
+        function tube(st, sd) {
+          skin(st.map(function (q) { var r = [], j; for (j = 0; j < M; j++) { var a = 2 * Math.PI * j / M; r.push([q[0] + Math.cos(a) * q[3], q[1], q[2] + Math.sin(a) * q[4]]); } return r; }), function () { return [6, sd]; });
+        }
         [-1, 1].forEach(function (sx) {
-          cyl([sx * .085, .06, 0], [sx * .09, .86, 0], .062, .088, 6, B, 7);
-          box(sx * .085 - .055, sx * .085 + .055, 0, .075, -.07, .17, 6, 6, PAL(5));
-          cyl([sx * .225, 1.37, 0], [sx * .255, .88, .03], .056, .044, 6, T, 6);
-          ell(sx * .257, .83, .035, .042, .06, .045, 6, S, 4, 6);
+          var dz = walk * sx * .17;
+          tube([[sx * .085, .07, dz, .04, .05], [sx * .088, .3, dz * .8, .056, .062], [sx * .09, .5, dz * .55, .05, .056], [sx * .095, .72, dz * .22, .074, .08], [sx * .09, .93, 0, .08, .09]], B);
+          ell(sx * .085, .045, dz + .045, .048, .045, .125, 6, K, 4, 7);                                    /* 靴 */
+          if (pose === 1 && sx > 0) {                                                                       /* 手元を見る：ひじを曲げる */
+            tube([[.235, 1.13, .02, .04, .042], [.215, 1.38, 0, .05, .055], [.19, 1.44, 0, .03, .04]], T);
+            cyl([.235, 1.13, .03], [.14, 1.29, .24], .04, .032, 6, T, 7); ell(.13, 1.32, .26, .034, .045, .034, 6, S, 4, 6);
+            bx(.09, .16, 1.31, 1.44, .285, .297, 6, K);
+          } else {
+            var az = -dz * 1.25;
+            tube([[sx * .247, .9, .03 + az, .03, .032], [sx * .24, 1.13, az * .5, .04, .042], [sx * .215, 1.38, 0, .05, .055], [sx * .19, 1.44, 0, .03, .04]], T);
+            ell(sx * .249, .84, .035 + az, .032, .055, .04, 6, S, 4, 6);
+          }
         });
-        ell(0, 1.14, 0, .2, .34, .125, 6, T, 7, 10);
-        cyl([0, 1.4, 0], [0, 1.5, 0], .05, .05, 6, S, 6);
-        ell(0, 1.585, 0, .098, .118, .108, 6, S, 7, 10);
-        ell(0, 1.612, -.022, .105, .108, .112, 6, PAL(hair), 6, 10);
+        tube([[0, pose === 3 ? .78 : .86, 0, pose === 3 ? .175 : .16, .108], [0, 1.02, 0, .142, .096], [0, 1.22, .005, .168, .112], [0, 1.36, 0, .186, .105], [0, 1.44, 0, .12, .085], [0, 1.475, 0, .055, .055]], T);
+        if (pose === 3) ell(-.3, .78, .02, .06, .15, .2, 6, PAL(hair === 5 ? 12 : 5), 5, 8);                 /* 手さげ */
+        cyl([0, 1.45, 0], [0, 1.535, 0], .047, .045, 6, S, 7);
+        ell(0, 1.62, .008, .083, .108, .096, 6, S, lite ? 5 : 8, lite ? 8 : 12);
+        ell(0, 1.648, -.016, .09, .094, .1, 6, PAL(hair), lite ? 5 : 7, lite ? 8 : 12);
       }
       /* 鉢植え */
       function planter(x, z, sd) {
@@ -1046,28 +1154,52 @@
           if (road(z - 1, z + lot + 1)) { z = CZ + 6.5 + R() * 2; continue; }
           if (r < .46) {
             /* 家 */
-            var v0 = v.length;
+            var v0 = v.length, vd0 = vd.length;
             var two = R() >= .25; w = 6 + R() * 3; h = two ? 5.8 : 2.9; X = span(.6, .6 + w);
-            box(X[0], X[1], 0, h, z, z + lot, 0, 1, sd);
+            var gz = bld(X[0], X[1], h, z, z + lot, 0, 1, sd), hx0 = X[0], hx1 = X[1];
             gable(X[0], X[1], h, h + 1.5 + R() * 1.1, z, z + lot, R() < .55, sd);
             face = s < 0 ? X[1] : X[0];
             if (two && R() < .6) { q = z + .6 + R() * (lot - 4.4); bal(face, 2.95, q, q + 3 + R() * .6, sd); }
-            q = z + 1 + R() * (lot - 3); X = mm(face, face + tw * .8);
+            q = z + 1 + R() * (lot - 3); X = mm(face, face + tw * .8); var dq = q, acq = -1;
             box(X[0], X[1], 2.25, 2.33, q, q + 1.6, 6, 6, PAL(8));                              /* 玄関のひさし */
             X = mm(face, face + tw * .045); box(X[0], X[1], 0, 2.05, q + .35, q + 1.25, 6, 6, PAL([12, 13, 5, 7][R2() * 4 | 0], 1));   /* 玄関の戸 */
             X = mm(face + tw * .045, face + tw * .075); box(X[0], X[1], .95, 1.07, q + 1.08, q + 1.15, 6, 6, PAL(11, 1));
             X = mm(face, face + tw * .7); box(X[0], X[1], 0, .16, q + .1, q + 1.5, 3, 3, .4);                                     /* 玄関の段 */
             X = mm(face + tw * .03, face - tw * (w + .03)); box(X[0], X[1], 0, .32, z - .03, z + lot + .03, 3, 3, .43);           /* 基礎 */
             cyl([face + tw * .06, .1, z + .14], [face + tw * .06, h, z + .14], .04, .04, 6, PAL(8), 6); cyl([face + tw * .06, .1, z + lot - .14], [face + tw * .06, h, z + lot - .14], .04, .04, 6, PAL(8), 6);   /* 雨どい */
-            if (R() < .7) { q = z + .5 + R() * (lot - 1.6); X = mm(face, face + tw * .32); box(X[0], X[1], 0, .62, q, q + .8, 6, 6, PAL(0)); }   /* 室外機 */
+            if (R() < .7) { q = z + .5 + R() * (lot - 1.6); acq = q; X = mm(face, face + tw * .32); box(X[0], X[1], 0, .62, q, q + .8, 6, 6, PAL(0)); }   /* 室外機 */
             if (R() < .5) {                                                                     /* アンテナ */
               var ax = face - tw * (w * .5), aq = z + lot * (.3 + R() * .4), ay = h + 1.2;
               box(ax - .02, ax + .02, ay, ay + 2.4, aq - .02, aq + .02, 4, 4, .5);
               box(ax - .5, ax + .5, ay + 2.1, ay + 2.14, aq - .02, aq + .02, 4, 4, .5); box(ax - .35, ax + .35, ay + 1.8, ay + 1.84, aq - .02, aq + .02, 4, 4, .5);
             }
-            if (R() < .45) for (q = z + .5; q < z + lot - .4; q += .85) bush(front + s * .05, q, .5 + R() * .12, sd);   /* 生け垣 */
+            var hedge = R() < .45;
+            if (hedge) for (q = z + .5; q < z + lot - .4; q += .85) bush(front + s * .05, q, .5 + R() * .12, sd);   /* 生け垣 */
+            det(function () {                                                                   /* 家の細部（近くだけ描く） */
+              var F = { ax: 'x', p: face, d: tw }, F2 = { ax: 'x', p: face + tw * .32, d: tw }, g;
+              winGeo(F, z, z + lot, gz[0], two ? 2 : 1, sd, dq - .1, dq + 1.7, 1);
+              winGeo({ ax: 'z', p: z, d: -1 }, hx0, hx1, gz[1], two ? 2 : 1, sd, 0, 0, 1);
+              fb(F, dq + .27, dq + .35, 0, 2.13, 0, .08, 6, PAL(5)); fb(F, dq + 1.25, dq + 1.33, 0, 2.13, 0, .08, 6, PAL(5)); fb(F, dq + .27, dq + 1.33, 2.05, 2.13, 0, .08, 6, PAL(5));   /* 戸の枠 */
+              ell(face + tw * .09, 1.95, dq + .12, .05, .075, .05, 6, PAL(15), 4, 6);                          /* 玄関の灯 */
+              fb(F, dq + 1.4, dq + 1.66, 1.02, 1.24, 0, .13, 6, PAL([2, 11, 5][R3() * 3 | 0], 1));            /* 郵便受け */
+              g = z + .3 + R3() * (lot - 1); fb(F, g, g + .32, 1.1, 1.52, 0, .13, 6, PAL(8));                  /* 電気の計器 */
+              if (acq >= 0) {                                                                                  /* 室外機：吹き出し口と配管 */
+                fb(F2, acq + .1, acq + .5, .1, .52, 0, .006, 6, PAL(5)); fb(F2, acq + .13, acq + .47, .13, .49, .006, .012, 6, PAL(8));
+                cyl([face + tw * .04, .5, acq + .74], [face + tw * .04, two ? 4.2 : 2.3, acq + .74], .03, .03, 6, PAL(15), 5);
+              }
+              if (R3() < .45) {                                                                                /* ガスの容器 */
+                g = z + lot - .5 - R3() * 1.2;
+                [0, .36].forEach(function (o2) { cyl([face + tw * .22, .02, g - o2], [face + tw * .22, 1.02, g - o2], .15, .15, 6, PAL(8), 9, 1); cyl([face + tw * .22, 1.02, g - o2], [face + tw * .22, 1.14, g - o2], .06, .05, 6, PAL(11), 6, 1); });
+              }
+              if (!hedge) {                                                                                    /* 道ぎわの低い塀と門の柱 */
+                var Xw = mm(front + s * .0, front + s * .13);
+                if (dq - .15 > z + .1) { bx(Xw[0], Xw[1], 0, .95, z + .05, dq - .15, 3, .47); bx(Xw[0] - .015, Xw[1] + .015, .95, 1.0, z + .05, dq - .15, 3, .55); }
+                if (dq + 1.75 < z + lot - .1) { bx(Xw[0], Xw[1], 0, .95, dq + 1.75, z + lot - .05, 3, .47); bx(Xw[0] - .015, Xw[1] + .015, .95, 1.0, dq + 1.75, z + lot - .05, 3, .55); }
+                bx(Xw[0] - .05, Xw[1] + .05, 0, 1.25, dq - .38, dq - .15, 3, .6); bx(Xw[0] - .05, Xw[1] + .05, 0, 1.25, dq + 1.75, dq + 1.98, 3, .6);
+              }
+            });
             if (R2() < .2 && lot > 8) {                                                           /* この区画は駐車場にする（家の形は捨てる） */
-              v.length = v0; w = 6.6;
+              v.length = v0; vd.length = vd0; w = 6.6;
               X = span(.3, 6.6); box(X[0], X[1], 0, .03, z, z + lot, 6, 6, PAL(6));
               for (q = z + .5; q <= z + lot - .3; q += 2.6) {
                 X = span(.6, 5.6); box(X[0], X[1], .03, .036, q - .05, q + .05, 6, 6, PAL(0));
@@ -1081,9 +1213,22 @@
           } else if (r < .76) {
             /* 集合住宅 */
             var fl = 3 + (R() * 4 | 0); h = fl * 2.9 + .55; w = 9 + R() * 5; X = span(1.4, 1.4 + w);
-            box(X[0], X[1], 0, h, z, z + lot, 0, 3, sd);
+            var ga = bld(X[0], X[1], h, z, z + lot, 0, 3, sd), ax0 = X[0], ax1 = X[1];
             parapet(X[0], X[1], h, z, z + lot);
             face = s < 0 ? X[1] : X[0];
+            det(function () {                                                                   /* 集合住宅の細部（近くだけ描く） */
+              var F = { ax: 'x', p: face, d: tw }, qe = z + lot * .5 - 1.1, g, n;
+              winGeo(F, z, z + lot, ga[0], fl, sd, qe - .4, qe + 2.6, 0);
+              winGeo({ ax: 'z', p: z, d: -1 }, ax0, ax1, ga[1], fl, sd, 0, 0, 0);
+              for (g = 1; g < fl; g++) fb(F, z + .28, z + lot - .28, g * 2.9 + 1.15, g * 2.9 + 1.2, .86, .99, 6, PAL(11, 1));   /* 手すり壁の笠木 */
+              fb(F, qe - 1.0, qe - .35, .95, 1.55, 0, .16, 6, PAL(11, 1));                                    /* 集合の郵便受け */
+              [.3, .72].forEach(function (t) { cyl([face + tw * .06, .1, z + lot * t], [face + tw * .06, h, z + lot * t], .035, .035, 6, PAL(15), 5); });   /* 縦の配管 */
+              n = 2 + (R3() * 4 | 0); g = z + 1 + R3() * 2;                                                    /* 屋上の室外機 */
+              while (n-- && g < z + lot - 1.5) { var xr = face - tw * (1.2 + R3() * 1.5), Xr = mm(xr, xr - tw * .4); bx(Xr[0], Xr[1], h + .08, h + .85, g, g + .9, 6, PAL(0)); bx(Xr[0] - .02, Xr[1] + .02, h, h + .08, g + .1, g + .8, 6, PAL(5)); g += 1.3 + R3() * 1.5; }
+              var Xp = face - tw * .09;                                                                         /* 屋上の手すり */
+              for (g = z + .2; g < z + lot; g += (lot - .4) / Math.ceil(lot / 2.2)) cyl([Xp, h + .45, g], [Xp, h + 1.05, g], .018, .018, 6, PAL(11), 4);
+              bx(Xp - .018, Xp + .018, h + 1.03, h + 1.07, z + .2, z + lot - .2, 6, PAL(11)); bx(Xp - .012, Xp + .012, h + .72, h + .75, z + .2, z + lot - .2, 6, PAL(11));
+            });
             (function () {
               var Xf = mm(face + tw * .04, face - tw * (w + .04)); box(Xf[0], Xf[1], 0, .4, z - .04, z + lot + .04, 3, 3, .42);     /* 基礎 */
               cyl([face + tw * .07, .1, z + .12], [face + tw * .07, h, z + .12], .05, .05, 6, PAL(8), 6); cyl([face + tw * .07, .1, z + lot - .12], [face + tw * .07, h, z + lot - .12], .05, .05, 6, PAL(8), 6);   /* 雨どい */
@@ -1118,6 +1263,18 @@
             box(X[0], X[1], 0, h, z, z + lot, 5, 3, sd);
             parapet(X[0], X[1], h, z, z + lot);
             face = s < 0 ? X[1] : X[0];
+            det(function () {                                                                   /* 店の細部（近くだけ描く） */
+              var F = { ax: 'x', p: face, d: tw }, FV = { ax: 'x', p: face + tw * .735, d: tw }, g, n, qv = z + lot - 1.7, i2, j2, nm = Math.max(2, Math.round((lot - 3) / 1.5));
+              for (i2 = 0; i2 <= nm; i2++) { g = z + .6 + (lot - 3) * i2 / nm; fb(F, g - .03, g + .03, .35, 2.5, .05, .11, 6, PAL(11, 1)); }      /* ガラスの桟 */
+              fb(F, z + .6, z + lot - 2.4, 2.44, 2.52, .05, .11, 6, PAL(11, 1)); fb(F, z + .6, z + lot - 2.4, .3, .38, .05, .11, 6, PAL(11, 1));
+              fb(F, z + .55, z + lot - .55, 0, .35, 0, .07, 6, PAL(5));                                                     /* 腰壁 */
+              fb(F, z + .4, z + lot - .4, 2.76, 3.02, 0, .2, 6, PAL(8));                                                    /* シャッターの箱 */
+              for (i2 = 0; i2 < 3; i2++) for (j2 = 0; j2 < 5; j2++) fb(FV, qv + .12 + j2 * .16, qv + .22 + j2 * .16, 1.47 - i2 * .26, 1.63 - i2 * .26, 0, .012, 6, PAL([2, 3, 4, 1, 15, 7][R3() * 6 | 0], 1));   /* 自動販売機の見本 */
+              n = 1 + (R3() * 3 | 0); g = z + 1.5 + R3() * 2;                                                                /* 屋上の室外機 */
+              while (n-- && g < z + lot - 1.5) { var xr = face - tw * (1.5 + R3() * 2), Xr = mm(xr, xr - tw * .4); bx(Xr[0], Xr[1], h + .08, h + .85, g, g + .9, 6, PAL(0)); g += 1.4 + R3(); }
+              g = z + .8 + R3() * 1.5; n = 1 + (R3() * 3 | 0);                                                               /* 店先に積んだ箱 */
+              while (n--) { var Xc = mm(face + tw * .12, face + tw * .5); bx(Xc[0], Xc[1], n * .31, n * .31 + .3, g, g + .55, 6, PAL([1, 3, 2][R3() * 3 | 0])); }
+            });
             X = mm(face, face + tw * .05); box(X[0], X[1], .35, 2.5, z + .6, z + lot - .6, 6, 6, PAL(9));              /* 店先のガラス */
             X = mm(face, face + tw * 1.0); box(X[0], X[1], 2.62, 2.74, z + .3, z + lot - .3, 6, 6, PAL([3, 4, 2, 7][R() * 4 | 0]));   /* ひさし */
             X = mm(face + tw * .02, face + tw * .14); boxL(X[0], X[1], h - .3, h + .95, z + lot * .12, z + lot * .88, 10, R());        /* 看板 */
@@ -1137,11 +1294,11 @@
           if (road(z - 1, z + lot2 + 1)) { z = CZ + 7 + R() * 4; continue; }
           if (R() < .62) {
             var fl2 = 5 + (R() * 8 | 0), h2 = fl2 * 2.9 + .6, w2 = 12 + R() * 8, off2 = 17 + R() * 10, X2 = span(off2, off2 + w2), z2 = z + lot2 * .8;
-            box(X2[0], X2[1], 0, h2, z, z2, 0, 3, sd);
+            bld(X2[0], X2[1], h2, z, z2, 0, 3, sd);
             parapet(X2[0], X2[1], h2, z, z2);
             box(X2[0] + 2, X2[0] + 6, h2, h2 + 2.6, z + 2, z + 6, 5, 3, sd);
             if (R() < .35) {                                                                    /* 屋上の広告 */
-              var fb = s < 0 ? X2[1] : X2[0], Xb = mm(fb - tw * .6, fb - tw * .75), zb = z + 1.5 + R() * (lot2 * .8 - 9);
+              var fbx = s < 0 ? X2[1] : X2[0], Xb = mm(fbx - tw * .6, fbx - tw * .75), zb = z + 1.5 + R() * (lot2 * .8 - 9);
               boxL(Xb[0], Xb[1], h2 + 1.1, h2 + 4.1, zb, zb + 6.5, 10, R());
               box(Xb[0], Xb[1], h2, h2 + 1.1, zb + .8, zb + .95, 4, 4, .5); box(Xb[0], Xb[1], h2, h2 + 1.1, zb + 5.5, zb + 5.65, 4, 4, .5);
             }
@@ -1163,8 +1320,11 @@
             box(lx2 - 1.1, lx2, 5.12, 5.18, z - .03, z + .03, 6, 6, PAL(8)); box(lx2 - 1.2, lx2 - .75, 5.04, 5.12, z - .09, z + .09, 6, 6, PAL(15));
           }
         } else {
-          [[-10.2, 38, 0, 0, 15], [-6.9, 92, 3.14159, 2, 11], [-10.2, 168, 0, 1, 15], [-6.9, 214, 3.14159, 0, 13], [-10.2, 236, 0, 2, 5]].forEach(function (q) {   /* 道の車 */
+          [[-10.2, 38, 0, 0, 15], [-6.9, 92, 3.14159, 2, 11], [-10.2, 168, 0, 1, 15], [-6.9, 214, 3.14159, 0, 13], [-10.2, 236, 0, 2, 5]].concat(lite ? [] : [[-10.2, 124, 0, 2, 2], [-6.9, 150, 3.14159, 1, 12], [-6.9, 22, 3.14159, 0, 3]]).forEach(function (q) {   /* 道の車 */
             at(q[0], 0, q[1], q[2], function () { car(q[3], q[4]); });
+          });
+          (lite ? [] : [[-11.5, 54, 0, 13, 5, 5, 2, 1.0], [-5.5, 70, 3.14159, 15, 13, 5, 2, .96], [-11.4, 132, 3.14159, 12, 6, 6, 3, 1.02], [-5.4, 180, .1, 3, 5, 5, 2, 1.04], [-11.6, 205, -1.2, 14, 12, 5, 1, .93], [-5.5, 242, 3.14159, 4, 13, 5, 2, 1.0]]).forEach(function (q) {   /* 道を歩く人 */
+            at(q[0], 0, q[1], q[2], function () { person(q[3], q[4], q[5], q[6]); }, q[7]);
           });
         }
         /* 線路ぎわの木と低い茂み（右側）／電柱と電線（左側の道ぞい） */
@@ -1174,10 +1334,16 @@
         } else {
           var pxx = front + .6;
           for (z = 9; z < TOWN_P; z += 28) {
-            box(pxx - .13, pxx + .13, 0, 8.6, z - .13, z + .13, 3, 3, .7);
+            cyl([pxx, 0, z], [pxx, 8.6, z], .15, .11, 3, .7, lite ? 6 : 10);
             box(pxx - .9, pxx + .9, 7.6, 7.72, z - .05, z + .05, 4, 4, .7);
             box(pxx - .7, pxx + .7, 6.9, 7.0, z - .05, z + .05, 4, 4, .7);
-            box(pxx - .32, pxx - .02, 5.9, 6.6, z + .14, z + .5, 3, 3, .7);
+            cyl([pxx - .3, 5.85, z + .3], [pxx - .3, 6.6, z + .3], .21, .21, 6, PAL(8), lite ? 6 : 10, 1);          /* 変圧器 */
+            (function (zp) { det(function () {
+              [-.8, .8].forEach(function (o2) { cyl([pxx + o2, 7.72, zp], [pxx + o2, 7.86, zp], .035, .05, 6, PAL(15), 6, 1); });
+              cyl([pxx + .6, 7.0, zp], [pxx + .6, 7.12, zp], .035, .05, 6, PAL(15), 6, 1);
+              cyl([pxx - .3, 6.6, zp + .3], [pxx - .3, 6.72, zp + .3], .05, .04, 6, PAL(15), 6, 1);
+              bx(pxx - .16, pxx + .16, 2.2, 2.26, zp - .16, zp + .16, 6, PAL(8)); bx(pxx - .13, pxx - .1, 1.2, 1.7, zp - .1, zp + .1, 6, PAL(1));   /* 巻いた帯と札（無地） */
+            }); })(z);
             for (var e = 0; e < 7; e++) {                                                        /* たるんだ電線 */
               var u0 = e / 7, u1 = (e + 1) / 7, g0 = .55 * 4 * u0 * (1 - u0), g1 = .55 * 4 * u1 * (1 - u1);
               beam(pxx - .8, z + u0 * 28, 7.75 - g0, z + u1 * 28, 7.75 - g1, .03, .03, 4, .5);
@@ -1199,10 +1365,10 @@
         quad([-4.6, yd, zc0], [-6.4, 0, zc0], [-6.4, 0, zc1], [-4.6, yd, zc1], [-.11, .994, 0], [-4.6, zc0], [-6.4, zc0], [-6.4, zc1], [-4.6, zc1], 6, PAL(6));
         quad([xe, yd, zc0], [xe + 1.8, 0, zc0], [xe + 1.8, 0, zc1], [xe, yd, zc1], [.11, .994, 0], [xe, zc0], [xe + 1.8, zc0], [xe + 1.8, zc1], [xe, zc1], 6, PAL(6));
         function xing(x, z, dir) {
-          box(x - .07, x + .07, 0, 4.5, z - .07, z + .07, 7, 7, .5);                                        /* 柱（黄と黒） */
+          cyl([x, 0, z], [x, 4.5, z], .075, .075, 7, .5, lite ? 6 : 10, 1);                                  /* 柱（黄と黒） */
           beam(x, z - .55, 3.6, z + .55, 4.7, .05, .17, 7, .5); beam(x, z - .55, 4.7, z + .55, 3.6, .05, .17, 7, .5);   /* ×形の板 */
           box(x - .06, x + .06, 2.72, 3.14, z - .52, z + .52, 6, 6, PAL(5));                                /* 警報灯 */
-          box(x - .1, x + .1, 2.82, 3.04, z - .42, z - .2, 6, 6, PAL(2)); box(x - .1, x + .1, 2.82, 3.04, z + .2, z + .42, 6, 6, PAL(2));
+          ell(x, 2.93, z - .31, .1, .12, .12, 6, PAL(2, 1), 5, 8); ell(x, 2.93, z + .31, .1, .12, .12, 6, PAL(2, 1), 5, 8);
           box(x - .13, x + .13, 0, 1.0, z + dir * .55 - .15, z + dir * .55 + .15, 6, 6, PAL(8));               /* 遮断機 */
           beam(x, z + dir * .55, 1.0, z + dir * 1.5, 5.8, .07, .09, 7, .5);                                 /* 上がった遮断かん */
         }
@@ -1214,7 +1380,8 @@
         ell(mx, 2.9, mz, .34, .34, .05, 6, PAL(7), 5, 12); ell(mx, 2.9, mz - .035, .28, .28, .03, 6, PAL(9), 5, 12);
         box(base + 6.1, base + 6.5, 0, .22, CZ + 4.0, CZ + 4.4, 6, 6, PAL(5)); box(base + 6.06, base + 6.54, .22, 1.2, CZ + 3.96, CZ + 4.44, 6, 6, PAL(2, 1));   /* 赤いポスト */
         box(base + 6.05, base + 6.07, .92, .98, CZ + 4.05, CZ + 4.35, 6, 6, PAL(5));
-        at(base + 6.4, 0, CZ - 3.7, -1.5708, function () { person(3, 13, 5); });                              /* 踏切を待つ人 */
+        at(base + 6.4, 0, CZ - 3.7, -1.5708, function () { person(3, 13, 5, 1); });                           /* 踏切を待つ人 */
+        if (!lite) at(base + 7.1, 0, CZ - 2.9, -1.4, function () { person(12, 5, 6, 3); }, .95);
       })();
 
       /* ---- 影だけを落とす形（架線柱・梁・信号。本体は細い帯で別に描いている） ---- */
@@ -1262,8 +1429,8 @@
         });
         box(base + 3.7, base + 4.32, yp, yp + 1.85, r0 + 13, r0 + 14, 6, 6, PAL(3));                         /* 自動販売機 */
         box(base + 3.68, base + 3.7, yp + .85, yp + 1.7, r0 + 13.08, r0 + 13.92, 6, 6, PAL(0));
-        [[3.3, r0 + 9.5, -1.57, 12, 5, 5], [3.05, r0 + 18.2, -1.4, 13, 5, 5], [3.5, r1 - 13, -1.9, 15, 13, 5]].forEach(function (q) {   /* 電車を待つ人 */
-          at(base + q[0], yp, q[1], q[2], function () { person(q[3], q[4], q[5]); });
+        [[3.3, r0 + 9.5, -1.57, 12, 5, 5, 1, 1], [3.05, r0 + 18.2, -1.4, 13, 5, 5, 3, 1.03], [3.5, r1 - 13, -1.9, 15, 13, 5, 0, .97]].concat(lite ? [] : [[3.2, r0 + 3, -1.7, 3, 6, 6, 0, 1.02], [3.4, r0 + 26, -1.3, 14, 13, 5, 1, .94], [3.1, PZ0 + 8, -1.57, 4, 5, 5, 3, 1.0]]).forEach(function (q) {   /* 電車を待つ人 */
+          at(base + q[0], yp, q[1], q[2], function () { person(q[3], q[4], q[5], q[6]); }, q[7]);
         });
         [PZ0 + 5, PZ1 - 7].forEach(function (q) {                                                            /* 屋根の無い所の照明 */
           box(base + 4.2, base + 4.3, yp, yp + 3.6, q, q + .1, 6, 6, PAL(8));
@@ -1271,8 +1438,20 @@
         });
       })();
 
-      townN = v.length / 10; win.__townN = townN;
-      gl.bindVertexArray(vaoTown); gl.bindBuffer(gl.ARRAY_BUFFER, townBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      /* 三角形を奥行きの区間ごとに並べ替えて1つにまとめる */
+      var all = new Float32Array(v.length + vd.length);
+      function sortCh(arr, baseTri) {
+        var nT = arr.length / 30, cc = new Uint8Array(nT), cnt = [], off = [], c, i, o, acc = 0;
+        for (c = 0; c < TNC; c++) cnt.push(0);
+        for (i = 0; i < nT; i++) { o = i * 30; c = Math.floor((arr[o + 2] + arr[o + 12] + arr[o + 22]) / 3 / TCH); c = c < 0 ? 0 : (c > TNC - 1 ? TNC - 1 : c); cc[i] = c; cnt[c]++; }
+        for (c = 0; c < TNC; c++) { off.push((baseTri + acc) * 3); var n0 = cnt[c]; cnt[c] = baseTri + acc; acc += n0; }
+        off.push((baseTri + acc) * 3);
+        for (i = 0; i < nT; i++) { var d = cnt[cc[i]]++ * 30; o = i * 30; for (c = 0; c < 30; c++) all[d + c] = arr[o + c]; }
+        return off;
+      }
+      townOff = sortCh(v, 0); detOff = sortCh(vd, v.length / 30);
+      townN = all.length / 10; win.__townN = townN; win.__townDet = vd.length / 10;
+      gl.bindVertexArray(vaoTown); gl.bindBuffer(gl.ARRAY_BUFFER, townBuf); gl.bufferData(gl.ARRAY_BUFFER, all, gl.STATIC_DRAW);
       attr(0, 3, 10, 0); attr(1, 3, 10, 3); attr(2, 4, 10, 6);
     }
 
@@ -1373,8 +1552,8 @@
       gl.useProgram(pSh.p);
       gl.uniform4fv(pSh.u.uT0, T0); gl.uniform4fv(pSh.u.uT1, T1); gl.uniform4fv(pSh.u.uT2, T2);
       gl.bindVertexArray(vaoTown);
-      gl.uniform1f(pSh.u.uK, 0); gl.drawArrays(gl.TRIANGLES, 0, townN);
-      gl.uniform1f(pSh.u.uK, TOWN_P); gl.drawArrays(gl.TRIANGLES, 0, townN);
+      townDraw(function (k) { gl.uniform1f(pSh.u.uK, k); }, townOff, -25, 175, 14);
+      townDraw(function (k) { gl.uniform1f(pSh.u.uK, k); }, detOff, -6, 100, 3);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       }
       shM = shT.map(function (T) { return [T[0], T[1], T[2], T[3] + dm * T[2]]; });
@@ -1496,8 +1675,8 @@
       /* 町並み */
       u = common(pTown); bindTex(1, tNoise, u.uNoise);
       gl.bindVertexArray(vaoTown);
-      gl.uniform2f(u.uTw, TOWN_P, 0); gl.drawArrays(gl.TRIANGLES, 0, townN);
-      gl.uniform2f(u.uTw, TOWN_P, TOWN_P); gl.drawArrays(gl.TRIANGLES, 0, townN);
+      townDraw(function (k) { gl.uniform2f(u.uTw, TOWN_P, k); }, townOff, -1, FAR, 14);
+      townDraw(function (k) { gl.uniform2f(u.uTw, TOWN_P, k); }, detOff, -1, 95, 3);
 
       /* 架線柱・架線・信号（奥から手前へ重ねる） */
       gl.depthMask(false);
