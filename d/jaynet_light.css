@@ -1332,3 +1332,6 @@ picture{display:contents}
   .ft__shoph { font-size: 13px; }
   .ft__shop span:not(.vh) { font-size: 13px; }
 }
+
+/* フッター：静総へのリンクの矢印を、会社名のすぐ右に置く（2026-12-09 ご指示。右端に離して置かない）。押せる範囲は行の幅いっぱいのまま */
+.ft__cos li > a { justify-content: flex-start; gap: 14px; }
