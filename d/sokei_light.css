@@ -1953,8 +1953,10 @@ picture{display:contents}
   33.333%,100%{transform:translate3d(calc(var(--bx,0px) + var(--x1,0%)),var(--y1,0),0) scale(var(--s1,1.1))}
 }
 
-/* 事業03の絵：時間どろぼうにも所在地を入れる（2026-12-11 ご指示）。1行に続けると枠の高さを超えるため、所在地は左隣の行に置く */
-.yu__cap--2 span{display:block;margin-top:40px}
+/* 事業03の絵：所在地の置き方（2026-12-11 ご指示・10案のうち⑨）。店名と業態は縦書きのまま。
+   所在地は2店とも、橙の細い枠で囲んだ小さな縦書きにして、店名の右下に落款（印）のように添える（右側に置くのは同日のご指示） */
+.yu li{gap:12px}
+.yu__loc{writing-mode:vertical-rl;order:-1;align-self:flex-end;font-size:11px;letter-spacing:.16em;line-height:1;color:var(--acc);border:1px solid var(--acc);padding:8px 4px 6px;white-space:nowrap}
 
 /* 事業01の5つの見出し（幅767px以下）：選ばれている見出しを、橙の細い枠で囲んで示す（2026-12-11 ご指示・案1）。
    並び・書体・大きさ・高さは変えない。自動で進むまでの時間の線は、枠の下辺を左から太くなって伸びる */
