@@ -1955,3 +1955,11 @@ picture{display:contents}
 
 /* 事業03の絵：時間どろぼうにも所在地を入れる（2026-12-11 ご指示）。1行に続けると枠の高さを超えるため、所在地は左隣の行に置く */
 .yu__cap--2 span{display:block;margin-top:40px}
+
+/* 事業01の5つの見出し（幅767px以下）：選ばれている見出しを、下が開いた橙の枠（見出し札の形）で示す（2026-12-11 ご指示・案3）。
+   並び・書体・大きさ・高さは変えない。自動で進むまでの時間の線は、枠の上辺を左から伸びる */
+@media (max-width:767px){
+  .tabs__t[aria-selected="true"]{border-bottom-color:transparent}
+  .tabs__t::before{top:0;bottom:-1px;height:auto;background:none;border:1px solid var(--acc);border-bottom:0}
+  .tabs__t::after{top:0;bottom:auto;height:3px}
+}
