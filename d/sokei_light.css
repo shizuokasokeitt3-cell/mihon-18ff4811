@@ -1952,3 +1952,6 @@ picture{display:contents}
   0%{transform:translate3d(calc(var(--bx,0px) + var(--x0,0%)),var(--y0,0),0) scale(var(--s0,1));animation-timing-function:cubic-bezier(.25,.25,.5,1)}
   33.333%,100%{transform:translate3d(calc(var(--bx,0px) + var(--x1,0%)),var(--y1,0),0) scale(var(--s1,1.1))}
 }
+
+/* 事業03の絵：時間どろぼうにも所在地を入れる（2026-12-11 ご指示）。1行に続けると枠の高さを超えるため、所在地は左隣の行に置く */
+.yu__cap--2 span{display:block;margin-top:40px}
